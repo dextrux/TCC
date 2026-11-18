@@ -1,13 +1,23 @@
 
-using UnityEngine;
+using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands;
+using CoreDomain.Scripts.Services.CommandFactory;
 using Mirror;
-using NetworkClient = Mirror.NetworkClient;
-using NetworkBehaviour = Mirror.NetworkBehaviour;
+using System.Threading;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using Zenject;
+using NetworkBehaviour = Mirror.NetworkBehaviour;
+using NetworkClient = Mirror.NetworkClient;
 
 namespace CoreDomain.GameDomain.Scripts.Inputs {
     public class InputManager : NetworkBehaviour, IInputManager {
         [SerializeField] private GameInputActions _playerInputActions;
+        private ICommandFactory _commandFactory;
+
+        [Inject]
+        public void Construct(ICommandFactory commandFactory) {
+            _commandFactory = commandFactory;
+        }
 
         public void EnablePLayerInput() {
             _playerInputActions.Player.Enable();
@@ -51,14 +61,9 @@ namespace CoreDomain.GameDomain.Scripts.Inputs {
         }
 
         private void OnMove(InputAction.CallbackContext obj) {
-            if (!NetworkClient.isConnected || !NetworkClient.ready || NetworkClient.localPlayer == null) {
-                return;
-            }
-            
-            PlayerMovementInputMessage movementMessage = new PlayerMovementInputMessage();
-            movementMessage.MovementInput = obj.ReadValue<Vector2>();
-            Debug.LogWarning("Input Move: " + obj.ReadValue<Vector2>());
-            NetworkClient.Send(movementMessage, Channels.Unreliable);
+            MovePlayerCommandData enterData = new MovePlayerCommandData(obj.ReadValue<Vector2>());
+            _commandFactory.CreateCommandVoid<MovePlayerCommand>().SetEnterData(enterData).Execute();
+            //Debug.LogWarning("Input Move: " + obj.ReadValue<Vector2>());
         }
 
         public void Setup() {

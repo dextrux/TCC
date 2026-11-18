@@ -7,6 +7,7 @@ using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.D
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Services;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Services.LevelCancellationToken;
+using CoreDomain.GameDomain.Scripts.Inputs;
 using UnityEngine;
 using Zenject;
 
@@ -15,6 +16,7 @@ public class GameplayInstaller : MonoInstaller
     [SerializeField] private NoiseDecaySettings noiseDecaySettings;
     [SerializeField] private InventoryConfigurationSo _inventoryConfiguration;
     [SerializeField] private ItemCatalogSo _itemCatalogSo;
+    [SerializeField] private InputManager _inputManager;
 
     public override void InstallBindings()
     {
@@ -28,12 +30,15 @@ public class GameplayInstaller : MonoInstaller
         Container.Bind<IGamePlayInitiator>().To<GamePlayInitiator>().AsSingle().NonLazy();
         Container.Bind<NoiseDecaySettings>().FromInstance(noiseDecaySettings).AsSingle();
         Container.Bind<INoiseManager>().To<NoiseManager>().AsSingle();
+        Container.Bind<IInputManager>().FromInstance(_inputManager).AsSingle();
+        Container.Bind<IPlayerController>().To<PlayerController>().AsSingle();
         
         Container.BindInstance(_inventoryConfiguration).AsSingle();
         Container.BindInstance(_itemCatalogSo).AsSingle();
         Container.Bind<IInventoryManager>().To<InventoryManager>().AsSingle();
         Container.BindInterfacesTo<InventoryActionManager>().AsSingle();
         Container.Bind<ObjectFactory>().AsSingle();
+
     }
 
     private void BindControllers()

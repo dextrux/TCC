@@ -26,7 +26,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
     {
         private readonly ICommandFactory _commandFactory;
         private readonly ISceneInitiatorsService _sceneInitiatorsService;
-        private readonly INetworkPlayerCameraController _networkPlayerCameraController;
         private readonly INetworkSoundService _networkSoundService;
         private readonly INetworkInventoryService _networkInventoryService;
         private readonly IInventoryManager _inventoryManager;
@@ -38,11 +37,14 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
 
         public ScenesType SceneType => ScenesType.GamePlayScene;
 
-        public GamePlayInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService, INetworkPlayerCameraController networkPlayerCameraController, INetworkSoundService networkSoundService, IAudioManager audioManager, INoiseManager noiseManager, ILevelScenarioController levelScenarioController, INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager)
+        public GamePlayInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService,
+            INetworkSoundService networkSoundService, IAudioManager audioManager, 
+            INoiseManager noiseManager, ILevelScenarioController levelScenarioController,
+            INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, 
+            IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager)
         {
             _commandFactory = commandFactory;
             _sceneInitiatorsService = sceneInitiatorsService;
-            _networkPlayerCameraController = networkPlayerCameraController;
             _networkSoundService = networkSoundService;
             _audioManager = audioManager;
             _noiseManager = noiseManager;

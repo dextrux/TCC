@@ -12,7 +12,6 @@ public class NetworkInstaller : MonoInstaller
     {
         Container.Bind<EOSMirrorNetworkManager>().FromInstance(_networkManager).AsSingle();
         Container.Bind<INetworkService>().To<EOSMirrorNetworkService>().AsSingle().NonLazy();
-        Container.Bind<INetworkPlayerCameraController>().To<EOSMirrorPlayerCameraController>().AsSingle().NonLazy();
         Container.Bind<INetworkSoundService>().To<EOSMirrorSoundService>().AsSingle().NonLazy();
         Container.Bind<INetworkInventoryService>().To<EOSMirrorInventoryService>().AsSingle().NonLazy();
 

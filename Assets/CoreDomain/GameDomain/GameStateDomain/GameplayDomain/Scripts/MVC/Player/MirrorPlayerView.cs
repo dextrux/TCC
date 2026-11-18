@@ -1,9 +1,7 @@
-using CoreDomain.Scripts.Services.UpdateService;
 using Mirror;
 using UnityEngine;
-using Zenject;
 
-public class MirrorPlayerCamera : NetworkBehaviour {
+public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
     [Header("Camera")]
     [SerializeField] private Camera playerCamera;
     [SerializeField] private AudioListener playerAudioListener;
@@ -32,7 +30,6 @@ public class MirrorPlayerCamera : NetworkBehaviour {
     [SyncVar(hook = nameof(OnServerPitchChanged))]
     private float _serverPitch;
 
-
     public override void OnStartServer() {
         base.OnStartServer();
 
@@ -53,8 +50,7 @@ public class MirrorPlayerCamera : NetworkBehaviour {
 
     public override void OnStartClient() {
         base.OnStartClient();
-        
-        Debug.Log("CAMERA CLIENT");
+
         SetCameraActive(false);
         ApplyCameraRotation(_serverYaw, _serverPitch);
     }
@@ -65,6 +61,7 @@ public class MirrorPlayerCamera : NetworkBehaviour {
         ActivateLocalCamera();
         HideOwnerVisuals();
         isLocal = true;
+        
     }
 
     [Server]
@@ -85,11 +82,9 @@ public class MirrorPlayerCamera : NetworkBehaviour {
 
         ApplyCameraRotation(_serverYaw, _serverPitch);
     }
-
-    [Server]
-    public void ServerApplyMovementInput(Vector2 movementInput) {
+    [Client]
+    public void ClientApplyMovementInput(Vector2 movementInput) {
         if (characterController == null) return;
-
         if (float.IsNaN(movementInput.x) || float.IsNaN(movementInput.y)) return;
         if (float.IsInfinity(movementInput.x) || float.IsInfinity(movementInput.y)) return;
 
@@ -105,11 +100,9 @@ public class MirrorPlayerCamera : NetworkBehaviour {
         }
         movement.y = velocity.y;
         velocity = movement;
-        Debug.LogWarning("Player Move: " + movement);
     }
 
     private void FixedUpdate() {
-        //if (isLocal && !isServer) return;
         characterController.Move(velocity * Time.deltaTime);
     }
 
@@ -178,4 +171,5 @@ public class MirrorPlayerCamera : NetworkBehaviour {
             }
         }
     }
+
 }
