@@ -15,6 +15,7 @@ using CoreDomain.Scripts.Services.SceneService;
 using CoreDomain.Scripts.Utils;
 using System;
 using System.Threading;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object.Interface;
 using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
@@ -34,6 +35,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
         private readonly INoiseManager _noiseManager;
         private readonly ILevelScenarioController _levelScenarioController;
         private readonly IWorldObjectSpawner _worldObjectSpawner;
+        private readonly INetworkService _networkService;
+        private readonly IWorldEnemySpawner _worldEnemySpawner;
 
         public ScenesType SceneType => ScenesType.GamePlayScene;
 
@@ -41,7 +44,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             INetworkSoundService networkSoundService, IAudioManager audioManager, 
             INoiseManager noiseManager, ILevelScenarioController levelScenarioController,
             INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, 
-            IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager)
+            IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager,
+            IWorldEnemySpawner worldEnemySpawner, INetworkService networkService)
         {
             _commandFactory = commandFactory;
             _sceneInitiatorsService = sceneInitiatorsService;
@@ -52,6 +56,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             _networkInventoryService = networkInventoryService;
             _inventoryManager = inventoryManager;
             _worldObjectSpawner = worldObjectSpawner;
+            _networkService = networkService;
+            _worldEnemySpawner = worldEnemySpawner;
             _inventoryActionManager = inventoryActionManager;
             _sceneInitiatorsService.RegisterInitiator(this);
         }
@@ -59,6 +65,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
         public async Awaitable LoadEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource)
         {
             GamePlayInitatorEnterData enterData = (GamePlayInitatorEnterData)enterDataObject;
+
             await _commandFactory.CreateCommandAsync<LoadGamePlayStateCommand>().SetEnterData(enterData).Execute(cancellationTokenSource);
         }
 
@@ -69,38 +76,48 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             bool offline = enterData.SessionMode == NetworkSessionMode.Offline;
 
             _networkSoundService.Configure(offline, PlayAudio, ReportNoise);
+
             // Inventario: o servico de rede nao conhece o IInventoryManager, entao a ligacao eh feita aqui
-            _networkInventoryService.Configure(offline, SelectSlot, ScrollSlot, RemoveInventory, OnThrowRequested);
+            _networkInventoryService.Configure(offline, SelectSlot, ScrollSlot, RemoveInventory, OnThrowRequested, OnUseRequested);
             _inventoryManager.InventoryChanged += OnInventoryChanged;
             var id = NetworkConnection.LocalConnectionId;
-            _inventoryManager.TryAddItem(id, -172376213, 1, 1);
+            _inventoryManager.TryAddItem(id, 1422698970, 1, 1); //TOCHA
+            _inventoryManager.TryAddItem(id, -520986800, 100, 999); //PEDERNEIRA   
+            _inventoryManager.TryAddItem(id, -172376213, 1, 1); //ITEM TESTE
 
             await _commandFactory.CreateCommandAsync<StartGamePlayStateCommand>().SetEnterData(enterData).Execute(cancellationTokenSource);
 
-            //Somente Offline e Host processam a percepcao de ruido pela IA.
-            if (enterData.SessionMode == NetworkSessionMode.Offline || enterData.SessionMode == NetworkSessionMode.Host)
-            {
-                _levelScenarioController.CurrentLevelView.Setup(_noiseManager);
+            // Somente Offline e Host processam a percepcao de ruido pela IA.
+            if (enterData.SessionMode == NetworkSessionMode.Offline || enterData.SessionMode == NetworkSessionMode.Host) {
+                _worldObjectSpawner.StartSpawning();
+                _worldEnemySpawner.StartSpawning();
+                //_levelScenarioController.CurrentLevelView.Setup(_noiseManager);
             }
 
             if (enterData.SessionMode == NetworkSessionMode.Host)
             {
                 Debug.Log($"[Initiator] StartSpawning | mode={enterData.SessionMode} | serverActive={Mirror.NetworkServer.active}");
-                _worldObjectSpawner.StartSpawning();
+
+            }
+
+            if (enterData.SessionMode != NetworkSessionMode.Offline)
+            {
+                _networkService.NotifyGameplayReady();
             }
         }
 
         public async Awaitable InitExitPoint(CancellationTokenSource cancellationTokenSource)
         {
-            _levelScenarioController.CurrentLevelView.Release();
+            //_levelScenarioController.CurrentLevelView.Release();
 
             _networkSoundService.Configure(false, null, null);
 
             _inventoryManager.InventoryChanged -= OnInventoryChanged;
-            _networkInventoryService.Configure(false, null, null, null, null);
+            _networkInventoryService.Configure(false, null, null, null, null, null);
 
             _sceneInitiatorsService.UnregisterInitiator(this);
             _commandFactory.CreateCommandVoid<ExitGamePlayStateCommand>().Execute();
+
             await AwaitableUtils.CompletedTask;
         }
 
@@ -141,18 +158,29 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
 
         private void RemoveInventory(int connectionId)
         {
+            _inventoryActionManager.TryUseSelected(connectionId, out bool active);
             _inventoryManager.Remove(connectionId);
         }
 
         private void OnInventoryChanged(int connectionId, PlayerInventory inventory)
         {
             var stack = inventory.SelectedStack;
-            _networkInventoryService.NotifyHeldItemChanged(connectionId, stack.IsEmpty() ? 0 : stack.ItemId);
+            var heldItemId = stack.IsEmpty() ? 0 : stack.ItemId;
+            
+            _inventoryActionManager.OnHeldItemChanged(connectionId, heldItemId);
+            _networkInventoryService.NotifyHeldItemChanged(connectionId, heldItemId);
+
         }
 
         private void OnThrowRequested(int connectionId, Vector3 origem, Vector3 aimPoint)
         {
             _inventoryActionManager.TryThrowSelected(connectionId, origem, aimPoint);
+        }
+
+        private void OnUseRequested(int connectionId)
+        {
+            if(_inventoryActionManager.TryUseSelected(connectionId, out bool active))
+                _networkInventoryService.NotifyHeldItemActiveChanged(connectionId, active);
         }
     }
 }
