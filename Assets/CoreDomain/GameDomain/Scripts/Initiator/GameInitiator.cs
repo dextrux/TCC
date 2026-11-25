@@ -21,7 +21,7 @@ namespace CoreDomain.GameDomain.Scripts.GameInitiator
 
         public ScenesType SceneType => ScenesType.GameScene;
 
-        public GameInitiator(IStateMachineService stateMachine, LobbyState.Factory LobbyStateFactory,
+        public GameInitiator(IStateMachineService stateMachine, LobbyState.Factory lobbyStateFactory,
             ILoadingScreenController loadingScreenController, ISceneInitiatorsService sceneInitiatorsService) {
             _stateMachine = stateMachine;
             _lobbyStateFactory = lobbyStateFactory;

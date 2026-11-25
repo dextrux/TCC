@@ -347,15 +347,15 @@ public class EOSMirrorNetworkManager : NetworkManager
             return;
         }
 
-        MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
+        //MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
 
-        if (playerCamera == null)
-        {
-            LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-            return;
-        }
+        //if (playerCamera == null)
+        //{
+        //    LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
+        //    return;
+        //}
 
-        playerCamera.ServerApplyCameraInput(message.CameraInput);
+        //playerCamera.ServerApplyCameraInput(message.CameraInput);
     }
 
     private void OnPlayerMovementInputMessage(NetworkConnectionToClient connection, PlayerMovementInputMessage message)
@@ -365,14 +365,14 @@ public class EOSMirrorNetworkManager : NetworkManager
             return;
         }
 
-        MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
+        //MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
 
-        if (playerCamera == null)
-        {
-            LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-            return;
-        }
+        //if (playerCamera == null)
+        //{
+        //    LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
+        //    return;
+        //}
 
-        playerCamera.ClientApplyMovementInput(message.MovementInput);
+        //playerCamera.ClientApplyMovementInput(message.MovementInput);
     }
 }

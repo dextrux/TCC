@@ -1,4 +1,5 @@
 
+using CoreDomain.GameDomain.GameStateDomain.LobbyDomain.Scripts.Initiator;
 using UnityEngine;
 using Zenject;
 
@@ -13,6 +14,7 @@ public class LobbyInstaller : MonoInstaller
 
     private void BindControllers()
     {
+        Container.Bind<ILobbyInitiator>().To<LobbyInitiator>().AsSingle().NonLazy();
         Container.Bind<ILobbyController>().To<LobbyController>().AsSingle().WithArguments(_lobbyView, transform).NonLazy();
     }
 }

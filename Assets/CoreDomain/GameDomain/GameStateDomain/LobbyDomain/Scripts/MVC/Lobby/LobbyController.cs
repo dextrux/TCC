@@ -1,5 +1,3 @@
-
-using CoreDomain.GameDomain.Scripts.Inputs;
 using CoreDomain.GameDomain.Scripts.States.GamePlayState;
 using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.StateMachineService;
@@ -11,16 +9,14 @@ public class LobbyController : ILobbyController
     private readonly IStateMachineService _stateMachineService;
     private readonly GamePlayState.Factory _gamePlayStateFactory;
     private readonly INetworkLobbyService _networkLobbyService;
-    private readonly IInputManager _inputManager;
 
     private bool _transitioning;
 
-    public LobbyController(LobbyView lobbyView, Transform viewParent, IStateMachineService stateMachineService, GamePlayState.Factory gamePlayStateFactory, INetworkLobbyService networkLobbyService, IInputManager inputManager)
+    public LobbyController(LobbyView lobbyView, Transform viewParent, IStateMachineService stateMachineService, GamePlayState.Factory gamePlayStateFactory, INetworkLobbyService networkLobbyService)
     {
         _stateMachineService = stateMachineService;
         _gamePlayStateFactory = gamePlayStateFactory;
         _networkLobbyService = networkLobbyService;
-        _inputManager = inputManager;
 
         _lobbyView = GameObject.Instantiate(lobbyView, viewParent);
 
@@ -133,7 +129,6 @@ public class LobbyController : ILobbyController
 
         _transitioning = true;
 
-        _inputManager.DisableUIInput();
         _lobbyView.gameObject.SetActive(false);
 
         GamePlayInitatorEnterData enterData = new GamePlayInitatorEnterData(sceneToLoad, sessionMode, hostProductUserId);
