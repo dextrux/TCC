@@ -1,4 +1,3 @@
-
 using CoreDomain.Scripts.Services.Logger.Base;
 using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
@@ -11,47 +10,40 @@ public class EOSMirrorNetworkManager : NetworkManager
 {
     private INetworkSoundService _networkSoundService;
     private INetworkInventoryService _networkInventoryService;
+    private INetworkQuickTimeEventService _networkQuickTimeEventService;
     private LazyInject<EOSMirrorLobbyService> _lobbyService;
     private DiContainer _container;
 
     private bool _serverGameplayReady;
+    private bool _serverLobbyGameStarted;
     private bool _clientGameplayReady;
     private bool _playerRequested;
+    private bool _clientStartGamePending;
 
     private readonly HashSet<NetworkConnectionToClient> _pendingPlayers = new HashSet<NetworkConnectionToClient>();
 
-    private INetworkQuickTimeEventService _networkQuickTimeEventService;
+    
     [Inject]
-    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, LazyInject<EOSMirrorLobbyService> lobbyService, DiContainer container)
-    {
-        _networkSoundService = networkSoundService;
-        _networkInventoryService = networkInventoryService;
-        _lobbyService = lobbyService;
-        _container = container;
-    }
-    [Inject]
-    public void Construct(
-        INetworkSoundService networkSoundService,
-        INetworkInventoryService networkInventoryService,
-        INetworkQuickTimeEventService networkQuickTimeEventService,
-        DiContainer container)
+    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, LazyInject<EOSMirrorLobbyService> lobbyService, DiContainer container)
     {
         _networkSoundService = networkSoundService;
         _networkInventoryService = networkInventoryService;
         _networkQuickTimeEventService = networkQuickTimeEventService;
+        _lobbyService = lobbyService;
         _container = container;
     }
+
     public override void OnStartServer()
     {
         base.OnStartServer();
 
         _serverGameplayReady = false;
+        _serverLobbyGameStarted = false;
         _pendingPlayers.Clear();
 
         NetworkServer.RegisterHandler<PlayerCameraInputMessage>(OnPlayerCameraInputMessage);
         NetworkServer.RegisterHandler<PlayerMovementInputMessage>(OnPlayerMovementInputMessage);
 
-        //z
         _networkQuickTimeEventService?.SetUp();
 
         _networkSoundService?.SetUp();
@@ -63,12 +55,12 @@ public class EOSMirrorNetworkManager : NetworkManager
     public override void OnStopServer()
     {
         _serverGameplayReady = false;
+        _serverLobbyGameStarted = false;
         _pendingPlayers.Clear();
 
         _networkSoundService?.StopServer();
         _networkInventoryService?.StopServer();
 
-        //z
         _networkQuickTimeEventService?.StopServer();
 
         NetworkServer.UnregisterHandler<PlayerCameraInputMessage>();
@@ -90,9 +82,27 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         _clientGameplayReady = false;
         _playerRequested = false;
+        _clientStartGamePending = false;
 
-        NetworkClient.RegisterHandler<LobbyPlayerCountMessage>(OnLobbyPlayerCountMessage);
-        NetworkClient.RegisterHandler<LobbyStartGameMessage>(OnLobbyStartGameMessage);
+        // Substitui o registro padrão pelo spawn personalizado.
+        if (playerPrefab != null)
+        {
+            NetworkClient.UnregisterPrefab(playerPrefab);
+
+            NetworkClient.RegisterPrefab(
+                playerPrefab,
+                SpawnClientPlayer,
+                UnspawnClientPlayer
+            );
+        }
+
+        NetworkClient.RegisterHandler<LobbyPlayerCountMessage>(
+            OnLobbyPlayerCountMessage
+        );
+
+        NetworkClient.RegisterHandler<LobbyStartGameMessage>(
+            OnLobbyStartGameMessage
+        );
 
         _networkSoundService?.SetUp();
         _networkInventoryService?.SetUp();
@@ -102,6 +112,7 @@ public class EOSMirrorNetworkManager : NetworkManager
     {
         _clientGameplayReady = false;
         _playerRequested = false;
+        _clientStartGamePending = false;
 
         NetworkClient.UnregisterHandler<LobbyPlayerCountMessage>();
         NetworkClient.UnregisterHandler<LobbyStartGameMessage>();
@@ -116,11 +127,54 @@ public class EOSMirrorNetworkManager : NetworkManager
         base.OnStopClient();
     }
 
-    public override void OnServerConnect(NetworkConnectionToClient connection)
+    /*public override void OnServerConnect(NetworkConnectionToClient connection)
     {
         base.OnServerConnect(connection);
 
         BroadcastLobbyPlayerCount();
+
+        Z esteve aqui
+    }
+    */
+
+    public override void OnServerConnect(NetworkConnectionToClient connection)
+    {
+        base.OnServerConnect(connection);
+
+        /*LogService.LogTopic(
+            "Jogador conectado. Connection ID: " + connection.connectionId,
+            LogTopicType.GameState
+        );*/
+
+        LogService.LogTopic(
+            "<color=#FF00FF>JOGADOR CONECTADO!</color> Connection ID: " + connection.connectionId,
+            LogTopicType.GameState
+        );
+
+        BroadcastLobbyPlayerCount();
+
+        // Se a partida ja comecou, avisa o jogador que acabou de conectar.
+        if (_serverLobbyGameStarted && connection != null)
+        {
+            connection.Send(new LobbyStartGameMessage());
+
+            LogService.Log("Sending current game state to reconnected player: " + connection.connectionId);
+        }
+    }
+
+    public void StartLobbyGame()
+    {
+        if (!NetworkServer.active || _serverLobbyGameStarted)
+        {
+            return;
+        }
+
+        // Registra o estado antes de enviar o comando.
+        _serverLobbyGameStarted = true;
+
+        NetworkServer.SendToAll(new LobbyStartGameMessage());
+
+        LogService.Log("Lobby match started. Future connections will join the active game.");
     }
 
     public override void OnClientConnect()
@@ -133,13 +187,38 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         _lobbyService?.Value.HandleMirrorConnected();
 
+        // Trata o caso em que a mensagem de inicio chegou
+        // antes da conclusao do callback de conexao.
+        if (_clientStartGamePending && _lobbyService != null && _lobbyService.Value.IsConnected)
+        {
+            _clientStartGamePending = false;
+
+            _lobbyService.Value.HandleGameStarted();
+        }
+
         TryRequestLocalPlayer();
 
         LogService.Log("Mirror client connected.");
     }
 
+    /*{
+        _lobbyService?.Value.HandleMirrorDisconnected();
+
+        base.OnClientDisconnect();
+    }*/
+
     public override void OnClientDisconnect()
     {
+        /*LogService.LogTopic(
+            "Cliente desconectado do servidor.",
+            LogTopicType.GameState
+        );*/
+
+        LogService.LogTopic(
+            "<color=#FF00FF>CLIENTE DESCONECTADO DO SERVIDOR!</color>",
+            LogTopicType.GameState
+        );
+
         _lobbyService?.Value.HandleMirrorDisconnected();
 
         base.OnClientDisconnect();
@@ -167,12 +246,15 @@ public class EOSMirrorNetworkManager : NetworkManager
     private void SpawnPlayer(NetworkConnectionToClient connection)
     {
         if (connection == null || connection.identity != null)
-        {
             return;
-        }
 
         if (!connection.isAuthenticated || !connection.isReady)
         {
+            LogService.LogWarning(
+                $"[NM] SpawnPlayer ignorado: conn={connection.connectionId} " +
+                $"authenticated={connection.isAuthenticated} " +
+                $"ready={connection.isReady}");
+
             return;
         }
 
@@ -194,18 +276,82 @@ public class EOSMirrorNetworkManager : NetworkManager
             spawnRotation = startPosition.rotation;
         }
 
-        GameObject player = Instantiate(playerPrefab, spawnPosition, spawnRotation);
+        GameObject player = Instantiate(
+            playerPrefab,
+            spawnPosition,
+            spawnRotation
+        );
+
         player.name = "NetworkPlayer_" + connection.connectionId;
 
-        _container.InjectGameObject(player);
+        if (_container != null)
+        {
+            _container.InjectGameObject(player);
+        }
+        else
+        {
+            LogService.LogError(
+                "[NM] DiContainer nao foi injetado.");
+        }
 
-        NetworkServer.AddPlayerForConnection(connection, player);
+        bool added = NetworkServer.AddPlayerForConnection(
+            connection,
+            player
+        );
 
-        LogService.Log("Player spawned. Connection ID: " + connection.connectionId + " | Position: " + spawnPosition);
+        if (!added)
+        {
+            LogService.LogError(
+                $"[NM] Falha ao associar Player à conexão {connection.connectionId}");
+
+            return;
+        }
+
+        _networkInventoryService?.AddPlayer(connection.connectionId);
+
+        LogService.Log(
+            $"Player spawned. Connection ID: {connection.connectionId} " +
+            $"| Position: {spawnPosition}");
+    }
+    
+    private GameObject SpawnClientPlayer(SpawnMessage message)
+    {
+        GameObject player = Instantiate(
+            playerPrefab,
+            message.position,
+            message.rotation
+        );
+
+        player.name = "NetworkPlayer_Client";
+
+        if (_container != null)
+        {
+            _container.InjectGameObject(player);
+
+            LogService.Log(
+                "[NM] Player do cliente recebeu injecao Zenject."
+            );
+        }
+        else
+        {
+            LogService.LogError(
+                "[NM] Container nulo ao criar Player no cliente."
+            );
+        }
+
+        return player;
+    }
+
+    private void UnspawnClientPlayer(GameObject player)
+    {
+        Destroy(player);
     }
 
     public void NotifyGameplayReady()
     {
+        // DIAGNOSTICO: se este log nunca aparece, ninguem esta avisando que a gameplay carregou
+        LogService.Log($"[NM] NotifyGameplayReady | serverActive={NetworkServer.active} pendentes={_pendingPlayers.Count}");
+
         if (NetworkServer.active)
         {
             _serverGameplayReady = true;
@@ -249,18 +395,20 @@ public class EOSMirrorNetworkManager : NetworkManager
     private void ProcessPendingPlayers()
     {
         if (!_serverGameplayReady)
-        {
             return;
-        }
 
-        NetworkConnectionToClient[] pending = new NetworkConnectionToClient[_pendingPlayers.Count];
+        NetworkConnectionToClient[] pending =
+            new NetworkConnectionToClient[_pendingPlayers.Count];
 
         _pendingPlayers.CopyTo(pending);
         _pendingPlayers.Clear();
 
         foreach (NetworkConnectionToClient connection in pending)
         {
-            if (connection != null && connection.isAuthenticated && connection.isReady && connection.identity == null)
+            if (connection != null &&
+                connection.isAuthenticated &&
+                connection.isReady &&
+                connection.identity == null)
             {
                 SpawnPlayer(connection);
             }
@@ -324,8 +472,32 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     private void OnLobbyStartGameMessage(LobbyStartGameMessage message)
     {
-        _lobbyService?.Value.HandleGameStarted();
+        // Nao descartar a mensagem caso o lobby ainda nao
+        // tenha terminado o processo de conexao.
+        if (_lobbyService == null || !_lobbyService.Value.IsConnected)
+        {
+            _clientStartGamePending = true;
+            return;
+        }
+
+        _clientStartGamePending = false;
+
+        _lobbyService.Value.HandleGameStarted();
     }
+
+    /*public override void OnServerDisconnect(NetworkConnectionToClient connection)
+    {
+        _pendingPlayers.Remove(connection);
+
+        _networkInventoryService?.RemovePlayer(connection.connectionId);
+
+        LogService.Log("Player disconnected. Connection ID: " + connection.connectionId);
+
+        base.OnServerDisconnect(connection);
+
+        BroadcastLobbyPlayerCount(connection);
+    }
+    */
 
     public override void OnServerDisconnect(NetworkConnectionToClient connection)
     {
@@ -333,7 +505,10 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         _networkInventoryService?.RemovePlayer(connection.connectionId);
 
-        LogService.Log("Player disconnected. Connection ID: " + connection.connectionId);
+        LogService.LogTopic(
+            "<color=#FF00FF>JOGADOR DESCONECTADO!</color> Connection ID: " + connection.connectionId,
+            LogTopicType.GameState
+        );
 
         base.OnServerDisconnect(connection);
 
