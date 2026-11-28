@@ -103,6 +103,7 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
     }
 
     private void FixedUpdate() {
+        if (!isLocal) return;
         characterController.Move(velocity * Time.deltaTime);
     }
 
