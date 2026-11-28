@@ -109,7 +109,7 @@ public class MirrorPlayerCamera : NetworkBehaviour {
     }
 
     private void FixedUpdate() {
-        //if (isLocal && !isServer) return;
+        if (!isLocal) return;
         characterController.Move(velocity * Time.deltaTime);
     }
 
