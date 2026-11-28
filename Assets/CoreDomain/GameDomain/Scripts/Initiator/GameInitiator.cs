@@ -21,12 +21,21 @@ namespace CoreDomain.GameDomain.Scripts.GameInitiator
 
         public ScenesType SceneType => ScenesType.GameScene;
 
+<<<<<<< Updated upstream
         public GameInitiator(IStateMachineService stateMachine, LobbyState.Factory lobbyStateFactory,
             ILoadingScreenController loadingScreenController, ISceneInitiatorsService sceneInitiatorsService) {
+=======
+        public GameInitiator(IStateMachineService stateMachine, LobbyState.Factory lobbyStateFactory, ILoadingScreenController loadingScreenController, ISceneInitiatorsService sceneInitiatorsService)
+        {
+>>>>>>> Stashed changes
             _stateMachine = stateMachine;
             _lobbyStateFactory = lobbyStateFactory;
             _loadingScreenController = loadingScreenController;
             _sceneInitiatorsService = sceneInitiatorsService;
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
             _sceneInitiatorsService.RegisterInitiator(this);
         }
 
@@ -35,8 +44,12 @@ namespace CoreDomain.GameDomain.Scripts.GameInitiator
             var enterData = (GameInitiatorEnterData)enterDataObject;
 
             _ = _loadingScreenController.SetLoadingSlider(0.5f, cancellationTokenSource);
+<<<<<<< Updated upstream
             //To-Do colocar um load real assincono do level
             //await _levelsDataService.LoadLevelsData(cancellationTokenSource);
+=======
+
+>>>>>>> Stashed changes
             await _stateMachine.EnterInitialGameState(_lobbyStateFactory.Create(new LobbyInitiatorEnterData()), cancellationTokenSource);
         }
 
