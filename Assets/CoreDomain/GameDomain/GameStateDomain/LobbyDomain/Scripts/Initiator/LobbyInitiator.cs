@@ -14,24 +14,27 @@ namespace CoreDomain.GameDomain.GameStateDomain.LobbyDomain.Scripts.Initiator {
         private readonly ICommandFactory _commandFactory;
         private readonly ISceneInitiatorsService _sceneInitiatorsService;
         private readonly ILobbyController _lobbyController;
+        private readonly IInputService _inputService;
 
         public ScenesType SceneType => ScenesType.LobbyScene;
 
-        public LobbyInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService, ILobbyController lobbyController) {
+        public LobbyInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService,
+            ILobbyController lobbyController, IInputService inputService) {
             _sceneInitiatorsService = sceneInitiatorsService;
             _commandFactory = commandFactory;
             _lobbyController = lobbyController;
+            _inputService = inputService;
 
             _sceneInitiatorsService.RegisterInitiator(this);
         }
 
         public async Awaitable LoadEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource) {
             var enterData = (LobbyInitiatorEnterData)enterDataObject;
-
             await _commandFactory.CreateCommandAsync<EnterLobbyStateCommand>().SetEnterData().Execute(cancellationTokenSource);
         }
 
         public Awaitable StartEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource) {
+            _inputService.EnableUIInput();
             return AwaitableUtils.CompletedTask;
         }
 

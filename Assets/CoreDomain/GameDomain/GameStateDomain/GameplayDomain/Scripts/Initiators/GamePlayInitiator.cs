@@ -36,6 +36,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
         private readonly ILevelScenarioController _levelScenarioController;
         private readonly IWorldObjectSpawner _worldObjectSpawner;
         private readonly IWorldEnemySpawner _worldEnemySpawner;
+        private readonly IInputService _inputService;
 
         public ScenesType SceneType => ScenesType.GamePlayScene;
 
@@ -45,7 +46,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             IGameplayNetworkBridge gameplayNetworkBridge,INetworkService networkService,
             INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, 
             IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager,
-            IWorldEnemySpawner worldEnemySpawner)
+            IWorldEnemySpawner worldEnemySpawner, IInputService inputService)
         {
             _commandFactory = commandFactory;
             _sceneInitiatorsService = sceneInitiatorsService;
@@ -59,6 +60,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             _worldObjectSpawner = worldObjectSpawner;
             _worldEnemySpawner = worldEnemySpawner;
             _sceneInitiatorsService.RegisterInitiator(this);
+            _inputService = inputService;
         }
 
         public async Awaitable LoadEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource)
@@ -125,6 +127,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
                 Debug.Log($"[NETCODE][SCENE] GAMEPLAY PREPARADA | autorizando Mirror | mode={enterData.SessionMode} | frame={Time.frameCount}");
                 _networkService.NotifyGameplayReady();
             }
+            _inputService.EnablePlayerInput();
         }
 
         public async Awaitable InitExitPoint(CancellationTokenSource cancellationTokenSource)
