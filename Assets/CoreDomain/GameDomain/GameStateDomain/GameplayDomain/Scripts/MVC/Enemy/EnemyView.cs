@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem;
 using Mirror;
@@ -125,6 +126,14 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             target = null;
             return _fieldOfView != null && _fieldOfView.TryGetVisibleTarget(out target);
+        }
+        
+        public int GetTargetsInKillRadius(List<Transform> results)
+        {
+            if (_fieldOfView != null) return _fieldOfView.GetTargetsInKillRadius(results);
+
+            results.Clear();
+            return 0;
         }
 #endregion Perception (servidor)
 

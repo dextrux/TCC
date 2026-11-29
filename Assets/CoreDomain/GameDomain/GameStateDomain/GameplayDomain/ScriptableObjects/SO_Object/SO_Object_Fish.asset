@@ -26,6 +26,6 @@ MonoBehaviour:
   requiredItemToActivate: {fileID: 0}
   requiredHeldItem: {fileID: 0}
   blockedAction: 
-  prefab: {fileID: 201311998778561150, guid: 5539edb30a8419b41938fbec5681a9df, type: 3}
+  prefab: {fileID: 778155926999520898, guid: 9b145e0a4c188744791f4737a372f5db, type: 3}
   icon: {fileID: 0}
-  heldPrefab: {fileID: 1788412663988048384, guid: 5539edb30a8419b41938fbec5681a9df, type: 3}
+  heldPrefab: {fileID: 4544050865860354802, guid: 9b145e0a4c188744791f4737a372f5db, type: 3}

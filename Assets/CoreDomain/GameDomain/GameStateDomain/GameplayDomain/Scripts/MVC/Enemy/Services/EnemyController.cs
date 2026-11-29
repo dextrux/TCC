@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject;
@@ -19,20 +20,29 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private readonly EnemyView _view;
         private readonly EnemyModel _model;
         private readonly Vector3[] _waypoints;
+        private readonly bool _pingPongPatrol;
         private readonly IUpdateSubscriptionService _updateSubscriptionService;
         private readonly INoiseManager _noiseManager;
 
+        private readonly List<Transform> _closeTargets = new();
+        private readonly HashSet<Transform> _inKillRange = new();
+
         private Transform _target;
+        private float _killScanTimer;
         private float _scanTimer;
         private float _repathTimer;
         private bool _isSetup;
 
-        public EnemyController(EnemyConfigurationSo configuration, EnemyView view, Vector3[] waypoints,
+        // Um jogador ENTROU no raio de morte (uma vez por entrada, nao a cada scan)
+        public event Action<Transform> PlayerKilled;
+
+        public EnemyController(EnemyConfigurationSo configuration, EnemyView view, Vector3[] waypoints, bool pingPongPatrol,
             IUpdateSubscriptionService updateSubscriptionService, INoiseManager noiseManager)
         {
             _configuration = configuration;
             _view = view;
             _waypoints = waypoints ?? Array.Empty<Vector3>();
+            _pingPongPatrol = pingPongPatrol;
             _model = new EnemyModel();
             _updateSubscriptionService = updateSubscriptionService;
             _noiseManager = noiseManager;
@@ -63,6 +73,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             var deltaTime = Time.fixedDeltaTime;
 
             ScanForTarget(deltaTime);
+            CheckKillRange(deltaTime);
 
             switch (_model.State)
             {
@@ -106,6 +117,27 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             // Perdeu o jogador: vai ate onde o viu pela ultima vez
             _target = null;
             EnterInvestigate(_model.LastKnownTargetPosition);
+        }
+
+        // Raio de morte: vale em qualquer estado (patrulha, investigacao ou perseguicao)
+        private void CheckKillRange(float deltaTime)
+        {
+            _killScanTimer -= deltaTime;
+            if (_killScanTimer > 0f) return;
+            _killScanTimer = _configuration.VisionScanInterval;
+
+            _view.GetTargetsInKillRadius(_closeTargets);
+
+            // Quem saiu do raio (ou foi destruido) pode "entrar" de novo depois
+            _inKillRange.RemoveWhere(target => target == null || !_closeTargets.Contains(target));
+
+            foreach (var target in _closeTargets)
+            {
+                if (!_inKillRange.Add(target)) continue;
+
+                LogService.Log($"[EnemyController] {_configuration.EnemyName} pegou {target.name}.");
+                PlayerKilled?.Invoke(target);
+            }
         }
 
         // So chega aqui se este inimigo foi o mais proximo do ruido (ver NoiseManager)
@@ -156,7 +188,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             if (_model.IsWaiting)
             {
                 if (_model.TickWait(deltaTime))
-                    GoToWaypoint(_model.NextWaypoint(_waypoints.Length));
+                    GoToWaypoint(_model.NextWaypoint(_waypoints.Length, _pingPongPatrol));
                 return;
             }
 

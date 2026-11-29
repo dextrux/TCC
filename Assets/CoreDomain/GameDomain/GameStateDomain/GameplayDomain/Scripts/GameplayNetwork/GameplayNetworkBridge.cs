@@ -1,5 +1,6 @@
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Data;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Datas;
@@ -20,13 +21,16 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
         private readonly INoiseManager _noiseManager;
         private readonly IInventoryManager _inventoryManager;
         private readonly IInventoryActionManager _inventoryActionManager;
+        private readonly INetworkDeathService _networkDeathService;
+        private readonly IWorldEnemySpawner _worldEnemySpawner;
 
         private bool _configured;
 
         public GameplayNetworkBridge(INetworkSoundService networkSoundService,
             INetworkInventoryService networkInventoryService, IAudioManager audioManager,
             INoiseManager noiseManager, IInventoryManager inventoryManager,
-            IInventoryActionManager inventoryActionManager)
+            IInventoryActionManager inventoryActionManager, INetworkDeathService networkDeathService, 
+            IWorldEnemySpawner worldEnemySpawner)
         {
             _networkSoundService = networkSoundService;
             _networkInventoryService = networkInventoryService;
@@ -34,6 +38,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             _noiseManager = noiseManager;
             _inventoryManager = inventoryManager;
             _inventoryActionManager = inventoryActionManager;
+            _networkDeathService = networkDeathService;
+            _worldEnemySpawner = worldEnemySpawner;
         }
         
         public void Configure(bool offline)
@@ -46,7 +52,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             _networkInventoryService.Configure(offline, SelectSlot, ScrollSlot, RemoveInventory,
                 OnThrowRequested, OnUseRequested, AddPlayerInventory);
             _inventoryManager.InventoryChanged += OnInventoryChanged;
-
+            
+            _networkDeathService.Configure(offline);
+            _worldEnemySpawner.PlayerKilled += OnPlayerKilled;
         }
 
         public void Release()
@@ -60,7 +68,21 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             _networkInventoryService.Configure(false, null, null, null, 
                 null, null, null);
 
+            _worldEnemySpawner.PlayerKilled -= OnPlayerKilled;
+            _networkDeathService.Configure(false);
         }
+
+#region Morte
+        private void OnPlayerKilled(IEnemyController enemy, Transform player)
+        {
+            var identity = player.GetComponentInParent<NetworkIdentity>();
+            var killedConnectionId = identity != null && identity.connectionToClient != null
+                ? identity.connectionToClient.connectionId
+                : -1;
+
+            _networkDeathService.TriggerGameOver(killedConnectionId);
+        }
+#endregion Morte
 
 #region Som e ruido
         private void PlayAudio(int soundId, Vector3 position, float volumeMultiplier)

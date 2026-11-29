@@ -36,6 +36,17 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Editor
             DrawEdge(eye, floor, right, fov.radius);
             Handles.DrawLine(eye, eye + forward * fov.radius);
 
+            // Raio de morte: esfera vermelha ao redor do corpo
+            if (fov.killRadius > 0f)
+            {
+                var killCenter = fov.KillCenter;
+
+                Handles.color = Color.red;
+                Handles.DrawWireArc(killCenter, Vector3.up, Vector3.forward, 360, fov.killRadius);
+                Handles.DrawWireArc(killCenter, Vector3.right, Vector3.up, 360, fov.killRadius);
+                Handles.DrawWireArc(killCenter, Vector3.forward, Vector3.up, 360, fov.killRadius);
+            }
+
             // Linha ate o alvo visto no ultimo scan (o scan so roda em Play, no servidor)
             if (fov.canSeePlayer && fov.VisibleTarget != null)
             {

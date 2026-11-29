@@ -5,8 +5,7 @@ using IHeldItemActivatable = CoreDomain.GameDomain.GameStateDomain.GameplayDomai
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object
 {
-    [RequireComponent(typeof(NetworkIdentity),
-        typeof(Rigidbody),
+    [RequireComponent(typeof(Rigidbody),
         typeof(MeshCollider))]
     [RequireComponent(typeof(Animator))]
     public class ObjectView : NetworkBehaviour
