@@ -30,6 +30,12 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
 
     public bool IsLocalPlayer => _isLocal;
 
+    [Inject]
+    private void Construct(IPlayerController playerController) {
+        _playerController = playerController;
+        Debug.LogError("Bindou player controller: " + (playerController == null).ToString());
+    }
+
     public override void OnStartClient() {
         base.OnStartClient();
 

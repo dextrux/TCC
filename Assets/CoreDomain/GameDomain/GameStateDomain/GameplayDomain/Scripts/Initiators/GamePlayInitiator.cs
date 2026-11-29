@@ -1,7 +1,6 @@
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands.EntryPoint;
 using System.Threading;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands;
-using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands.EntryPoint;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayNetwork;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
@@ -18,6 +17,7 @@ using UnityEngine;
 using CoreDomain.Scripts.Services.NetworkServices;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Interfaces;
+using UnityEngine.SceneManagement;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiators
 {
