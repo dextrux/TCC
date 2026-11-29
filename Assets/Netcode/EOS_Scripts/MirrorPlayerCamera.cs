@@ -1,3 +1,4 @@
+
 using CoreDomain.Scripts.Services.UpdateService;
 using Mirror;
 using UnityEngine;
@@ -36,6 +37,8 @@ public class MirrorPlayerCamera : NetworkBehaviour {
     public override void OnStartServer() {
         base.OnStartServer();
 
+        Debug.Log($"[NETCODE][PLAYER][SERVER] OnStartServer INICIADO | netId={netId} | frame={Time.frameCount}");
+
         _serverYaw = transform.eulerAngles.y;
 
         if (cameraPivot != null) {
@@ -49,14 +52,20 @@ public class MirrorPlayerCamera : NetworkBehaviour {
         }
 
         ApplyCameraRotation(_serverYaw, _serverPitch);
+
+        Debug.Log($"[NETCODE][PLAYER][SERVER] OnStartServer CONCLUIDO | netId={netId} | frame={Time.frameCount}");
     }
 
     public override void OnStartClient() {
         base.OnStartClient();
+
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] OnStartClient INICIADO | netId={netId} | isLocalPlayer={isLocalPlayer} | frame={Time.frameCount}");
         
         Debug.Log("CAMERA CLIENT");
         SetCameraActive(false);
         ApplyCameraRotation(_serverYaw, _serverPitch);
+
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] OnStartClient CONCLUIDO | netId={netId} | isLocalPlayer={isLocalPlayer} | frame={Time.frameCount}");
     }
 
     public override void OnStartLocalPlayer() {
@@ -65,6 +74,8 @@ public class MirrorPlayerCamera : NetworkBehaviour {
         ActivateLocalCamera();
         HideOwnerVisuals();
         isLocal = true;
+
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] OnStartLocalPlayer CONCLUIDO | netId={netId} | cameraAtiva={playerCamera != null && playerCamera.enabled} | frame={Time.frameCount}");
     }
 
     [Server]
