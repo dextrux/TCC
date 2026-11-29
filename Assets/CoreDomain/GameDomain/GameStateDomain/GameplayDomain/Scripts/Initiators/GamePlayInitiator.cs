@@ -1,3 +1,4 @@
+using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands.EntryPoint;
 using System.Threading;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands.EntryPoint;
@@ -14,17 +15,21 @@ using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.SceneService;
 using CoreDomain.Scripts.Utils;
 using UnityEngine;
+using CoreDomain.Scripts.Services.NetworkServices;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
+using CoreDomain.GameDomain.Scripts.AudioSystem.Interfaces;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiators
 {
-    /// <summary>
-    /// Orquestra o fluxo de entrada e saida da gameplay. Os detalhes de ligacao com a rede
-    /// (som e inventario) ficam no GameplayNetworkBridge.
-    /// </summary>
     public class GamePlayInitiator : ISceneInitiator, IGamePlayInitiator
     {
         private readonly ICommandFactory _commandFactory;
         private readonly ISceneInitiatorsService _sceneInitiatorsService;
+        private readonly INetworkSoundService _networkSoundService;
+        private readonly INetworkInventoryService _networkInventoryService;
+        private readonly IInventoryManager _inventoryManager;
+        private readonly IInventoryActionManager _inventoryActionManager;
+        private readonly IAudioManager _audioManager;
         private readonly IGameplayNetworkBridge _gameplayNetworkBridge;
         private readonly INetworkService _networkService;
         private readonly INoiseManager _noiseManager;
@@ -35,14 +40,20 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
         public ScenesType SceneType => ScenesType.GamePlayScene;
 
         public GamePlayInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService,
-            IGameplayNetworkBridge gameplayNetworkBridge,
-            INetworkService networkService,INoiseManager noiseManager, ILevelScenarioController levelScenarioController,
-            IWorldObjectSpawner worldObjectSpawner, IWorldEnemySpawner worldEnemySpawner)
+            INetworkSoundService networkSoundService, IAudioManager audioManager, 
+            INoiseManager noiseManager, ILevelScenarioController levelScenarioController,
+            IGameplayNetworkBridge gameplayNetworkBridge,INetworkService networkService,
+            INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, 
+            IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager,
+            IWorldEnemySpawner worldEnemySpawner)
         {
             _commandFactory = commandFactory;
             _sceneInitiatorsService = sceneInitiatorsService;
+            _networkSoundService = networkSoundService;
+            _audioManager = audioManager;
             _gameplayNetworkBridge = gameplayNetworkBridge;
             _networkService =  networkService;
+            _audioManager = audioManager;
             _noiseManager = noiseManager;
             _levelScenarioController = levelScenarioController;
             _worldObjectSpawner = worldObjectSpawner;

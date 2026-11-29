@@ -31,6 +31,7 @@ public class GameplayInstaller : MonoInstaller
         Container.Bind<IGamePlayInitiator>().To<GamePlayInitiator>().AsSingle().NonLazy();
         Container.Bind<NoiseDecaySettings>().FromInstance(noiseDecaySettings).AsSingle();
         Container.Bind<INoiseManager>().To<NoiseManager>().AsSingle();
+        
         Container.BindInstance(_inventoryConfiguration).AsSingle();
         Container.BindInstance(_itemCatalogSo).AsSingle();
         Container.Bind<IInventoryManager>().To<InventoryManager>().AsSingle();
@@ -47,5 +48,6 @@ public class GameplayInstaller : MonoInstaller
         Container.BindInterfacesTo<WorldObjectSpawner>().AsSingle();
         Container.BindInterfacesTo<WorldEnemySpawner>().AsSingle();
         Container.BindInterfacesTo<InventoryActionManager>().AsSingle();
+        Container.Bind<IPlayerController>().To<PlayerController>().AsSingle();
     }
 }

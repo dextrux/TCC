@@ -43,9 +43,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         _serverLobbyGameStarted = false;
         _pendingPlayers.Clear();
 
-        NetworkServer.RegisterHandler<PlayerCameraInputMessage>(OnPlayerCameraInputMessage);
-        NetworkServer.RegisterHandler<PlayerMovementInputMessage>(OnPlayerMovementInputMessage);
-
         _networkQuickTimeEventService?.SetUp();
         _networkSoundService?.SetUp();
         _networkInventoryService?.SetUp();
@@ -65,9 +62,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkDeathService?.StopServer();
 
         _networkQuickTimeEventService?.StopServer();
-
-        NetworkServer.UnregisterHandler<PlayerCameraInputMessage>();
-        NetworkServer.UnregisterHandler<PlayerMovementInputMessage>();
 
         base.OnStopServer();
     }
@@ -503,41 +497,5 @@ public class EOSMirrorNetworkManager : NetworkManager
         {
             notificationUI.ShowNotification(message.Message);
         }
-    }
-
-    private void OnPlayerCameraInputMessage(NetworkConnectionToClient connection, PlayerCameraInputMessage message)
-    {
-        if (connection.identity == null)
-        {
-            return;
-        }
-
-        MirrorPlayerCamera playerCamera = connection.identity.GetComponent<MirrorPlayerCamera>();
-
-        if (playerCamera == null)
-        {
-            LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-            return;
-        }
-
-        playerCamera.ServerApplyCameraInput(message.CameraInput);
-    }
-
-    private void OnPlayerMovementInputMessage(NetworkConnectionToClient connection, PlayerMovementInputMessage message)
-    {
-        if (connection.identity == null)
-        {
-            return;
-        }
-
-        MirrorPlayerCamera playerCamera = connection.identity.GetComponent<MirrorPlayerCamera>();
-
-        if (playerCamera == null)
-        {
-            LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-            return;
-        }
-
-        playerCamera.ServerApplyMovementInput(message.MovementInput);
     }
 }

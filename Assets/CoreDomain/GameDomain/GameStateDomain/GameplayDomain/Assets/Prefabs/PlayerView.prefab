@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: -7143939957202922420}
   - component: {fileID: -6933468644823857674}
   m_Layer: 9
-  m_Name: PlayerMirrorPrefab
+  m_Name: PlayerView
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
