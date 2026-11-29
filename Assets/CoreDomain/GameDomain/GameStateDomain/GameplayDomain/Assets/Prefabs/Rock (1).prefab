@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4582959106859076300}
   - component: {fileID: 1361948865494570626}
   - component: {fileID: 787313016619228927}
+  - component: {fileID: 9181459664900237462}
   m_Layer: 0
   m_Name: Rock (1)
   m_TagString: Untagged
@@ -91,6 +92,27 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1821546869438600147}
   m_Mesh: {fileID: 8715317231907943896, guid: 0d42cb01e460a38429efda9966a8b14e, type: 3}
+--- !u!65 &9181459664900237462
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1821546869438600147}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.5047812, y: 3.632115, z: 4.028496}
+  m_Center: {x: -0.6062937, y: 0.094243705, z: -0.16455996}
 --- !u!1 &5515768528838296981
 GameObject:
   m_ObjectHideFlags: 0
