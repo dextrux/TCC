@@ -16,7 +16,6 @@ public class InputService : IInputService {
 
     public void Initialize() {
         InputActions.Enable();
-        EnablePlayerInput();
     }
 
     public IDisposable Subscribe(InputAction action, Action<InputAction.CallbackContext> callback) {
