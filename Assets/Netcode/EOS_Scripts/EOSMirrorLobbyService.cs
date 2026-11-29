@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using CoreDomain.Scripts.Services.NetworkService;
@@ -252,7 +251,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
 
         int players = _networkManager.GetConnectedPlayerCount();
 
-        if (players != DefaultMaxPlayers)
+        if (players < 1)
         {
             SetStatus("Aguardando jogadores: " + players + "/" + DefaultMaxPlayers);
             return;
@@ -291,7 +290,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
         {
             _connectedPlayers = _networkManager.GetConnectedPlayerCount();
 
-            SetStatus(_isLocalSession ? "Servidor KCP iniciado. Aguardando jogadores..." : "Sala EOS criada. Aguardando jogadores...");
+            SetStatus(_isLocalSession ? "Servidor KCP iniciado. Você pode iniciar a partida." : "Sala EOS criada. Você pode iniciar a partida.");
 
             _networkManager.BroadcastLobbyPlayerCount();
         }
@@ -329,7 +328,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
 
         if (_isHost)
         {
-            SetStatus(count == DefaultMaxPlayers ? "Todos conectados. Você pode iniciar a partida." : "Aguardando jogadores...");
+            SetStatus(count == DefaultMaxPlayers ? "Todos conectados. Você pode iniciar a partida." : "Você pode iniciar a partida ou aguardar outro jogador.");
         }
         else
         {

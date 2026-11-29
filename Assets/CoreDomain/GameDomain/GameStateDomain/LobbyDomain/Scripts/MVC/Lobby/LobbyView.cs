@@ -1,4 +1,3 @@
-
 using System;
 using TMPro;
 using UnityEngine;
@@ -114,7 +113,7 @@ public class LobbyView : MonoBehaviour
         if (_startGameButton != null)
         {
             _startGameButton.gameObject.SetActive(isConnected && isHost);
-            _startGameButton.interactable = !isBusy && isConnected && isHost && connectedPlayers == maxPlayers;
+            _startGameButton.interactable = !isBusy && isConnected && isHost && connectedPlayers >= 1;
         }
 
         if (_leaveLobbyButton != null)
