@@ -28,7 +28,7 @@ Material:
     m_Floats:
     - _AmbientIntensity: 0.278
     - _Anisotropy: -0.58
-    - _Density: 0.35
+    - _Density: 2.7
     - _DensityThreshold: 0.3
     - _EdgeFade: 0.196
     - _HeightFade: 0.37
@@ -39,10 +39,10 @@ Material:
     - _LocalLights: 1
     - _NoiseScale: 0.15
     - _NoiseStrength: 0.8
-    - _Shape: 1
+    - _Shape: 0
     - _Steps: 40
-    - _TorusRadius: 6.29
-    - _TorusSoftness: 0.6
+    - _TorusRadius: 5.88
+    - _TorusSoftness: 0.542
     - _TorusThickness: 2
     m_Colors:
     - _Color: {r: 0.85, g: 0.88, b: 0.92, a: 1}

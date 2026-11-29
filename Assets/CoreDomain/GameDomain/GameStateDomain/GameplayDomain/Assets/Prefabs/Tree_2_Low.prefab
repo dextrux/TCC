@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8402396111753046245}
   - component: {fileID: 6579461438849708470}
   - component: {fileID: 1892698451599858267}
+  - component: {fileID: 561244236108759778}
   m_Layer: 0
   m_Name: Tree_2_Low
   m_TagString: Untagged
@@ -91,3 +92,24 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &561244236108759778
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5471846636849213088}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.2609715, y: 14.056781, z: 9.942593}
+  m_Center: {x: -0.3863449, y: 7.0283904, z: 1.7745991}
