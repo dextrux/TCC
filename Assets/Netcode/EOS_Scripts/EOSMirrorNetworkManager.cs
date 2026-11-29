@@ -1,3 +1,4 @@
+
 using CoreDomain.Scripts.Services.Logger.Base;
 using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
@@ -23,7 +24,12 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     private readonly HashSet<NetworkConnectionToClient> _pendingPlayers = new HashSet<NetworkConnectionToClient>();
 
-    
+    public override void Awake()
+    {
+        autoCreatePlayer = false;
+        base.Awake();
+    }
+
     [Inject]
     public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, INetworkDeathService deathService, LazyInject<EOSMirrorLobbyService> lobbyService, DiContainer container)
     {
@@ -49,6 +55,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkDeathService?.SetUp();
 
         LogService.Log("Mirror server started.");
+        Debug.Log($"[NETCODE][SERVER] SERVIDOR MIRROR INICIADO | active={NetworkServer.active} | transport={transport?.GetType().Name} | frame={Time.frameCount}");
     }
 
     public override void OnStopServer()
@@ -64,6 +71,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkQuickTimeEventService?.StopServer();
 
         base.OnStopServer();
+        Debug.Log($"[NETCODE][SERVER] SERVIDOR MIRROR PARADO | active={NetworkServer.active} | frame={Time.frameCount}");
     }
 
     public override void OnStartHost()
@@ -71,6 +79,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         base.OnStartHost();
 
         LogService.Log("Mirror host started.");
+        Debug.Log($"[NETCODE][SERVER] HOST INICIADO | active={NetworkServer.active} | frame={Time.frameCount}");
     }
 
     public override void OnStartClient()
@@ -146,6 +155,8 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         BroadcastLobbyPlayerCount();
 
+        Debug.Log($"[NETCODE][SERVER] CONEXAO RECEBIDA | connectionId={connection.connectionId} | gameplayReady={_serverGameplayReady} | frame={Time.frameCount}");
+
         // Se a partida ja comecou, avisa o jogador que acabou de conectar.
         if (_serverLobbyGameStarted && connection != null)
         {
@@ -189,9 +200,21 @@ public class EOSMirrorNetworkManager : NetworkManager
             _lobbyService.Value.HandleGameStarted();
         }
 
+        Debug.Log($"[NETCODE][CLIENT] CONECTADO AO SERVIDOR | sceneReady={_clientGameplayReady} | frame={Time.frameCount}");
         TryRequestLocalPlayer();
 
         LogService.Log("Mirror client connected.");
+    }
+
+    /*{
+        _lobbyService?.Value.HandleMirrorDisconnected();
+
+        base.OnClientDisconnect();
+    }*/
+
+    public override void OnClientSceneChanged()
+    {
+        Debug.Log($"[NETCODE][SCENE] MIRROR OnClientSceneChanged | aguardando NotifyGameplayReady | frame={Time.frameCount}");
     }
 
     public override void OnClientDisconnect()
@@ -208,6 +231,14 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     public override void OnServerAddPlayer(NetworkConnectionToClient connection)
     {
+        if (connection == null)
+        {
+            Debug.LogError("[NETCODE][PLAYER][SERVER] OnServerAddPlayer recebeu conexao nula.");
+            return;
+        }
+
+        Debug.Log($"[NETCODE][PLAYER][SERVER] PEDIDO RECEBIDO | connectionId={connection.connectionId} | gameplayReady={_serverGameplayReady} | frame={Time.frameCount}");
+
         if (connection.identity != null)
         {
             LogService.LogWarning("Connection already has a player: " + connection.connectionId);
@@ -219,6 +250,7 @@ public class EOSMirrorNetworkManager : NetworkManager
             _pendingPlayers.Add(connection);
 
             LogService.Log("Player waiting for gameplay: " + connection.connectionId);
+            Debug.Log($"[NETCODE][PLAYER][SERVER] SPAWN PENDENTE | connectionId={connection.connectionId} | cena do servidor ainda nao preparada | frame={Time.frameCount}");
             return;
         }
 
@@ -227,8 +259,12 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     private void SpawnPlayer(NetworkConnectionToClient connection)
     {
-        if (connection == null || connection.identity != null)
+        if (!_serverGameplayReady || connection == null || connection.identity != null)
+        {
             return;
+        }
+
+        Debug.Log($"[NETCODE][PLAYER][SERVER] INICIALIZACAO INICIADA | connectionId={connection.connectionId} | frame={Time.frameCount}");
 
         if (!connection.isAuthenticated || !connection.isReady)
         {
@@ -258,23 +294,16 @@ public class EOSMirrorNetworkManager : NetworkManager
             spawnRotation = startPosition.rotation;
         }
 
-        GameObject player = Instantiate(
-            playerPrefab,
-            spawnPosition,
-            spawnRotation
-        );
+        if (_container == null)
+        {
+            LogService.LogError("[NM] DiContainer nao foi injetado.");
+            return;
+        }
 
+        GameObject player = _container.InstantiatePrefab(playerPrefab, spawnPosition, spawnRotation, null);
         player.name = "NetworkPlayer_" + connection.connectionId;
 
-        if (_container != null)
-        {
-            _container.InjectGameObject(player);
-        }
-        else
-        {
-            LogService.LogError(
-                "[NM] DiContainer nao foi injetado.");
-        }
+        Debug.Log($"[NETCODE][PLAYER][SERVER] PREFAB INSTANCIADO E INJETADO | connectionId={connection.connectionId} | position={spawnPosition} | frame={Time.frameCount}");
 
         bool added = NetworkServer.AddPlayerForConnection(
             connection,
@@ -286,8 +315,11 @@ public class EOSMirrorNetworkManager : NetworkManager
             LogService.LogError(
                 $"[NM] Falha ao associar Player � conex�o {connection.connectionId}");
 
+            Destroy(player);
             return;
         }
+
+        Debug.Log($"[NETCODE][PLAYER][SERVER] PLAYER REGISTRADO NO MIRROR | connectionId={connection.connectionId} | netId={player.GetComponent<NetworkIdentity>().netId} | frame={Time.frameCount}");
 
         _networkInventoryService?.AddPlayer(connection.connectionId);
 
@@ -295,31 +327,31 @@ public class EOSMirrorNetworkManager : NetworkManager
             $"Player spawned. Connection ID: {connection.connectionId} " +
             $"| Position: {spawnPosition}");
     }
-    
+
     private GameObject SpawnClientPlayer(SpawnMessage message)
     {
-        GameObject player = Instantiate(
-            playerPrefab,
-            message.position,
-            message.rotation
-        );
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] MENSAGEM DE SPAWN RECEBIDA | netId={message.netId} | sceneReady={_clientGameplayReady} | frame={Time.frameCount}");
 
+        if (!_clientGameplayReady)
+        {
+            Debug.LogError("[NETCODE][PLAYER][CLIENT] SPAWN BLOQUEADO | cena do cliente ainda nao preparada.");
+            return null;
+        }
+
+        if (_container == null)
+        {
+            LogService.LogError("[NM] Container nulo ao criar Player no cliente.");
+            return null;
+        }
+
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] INICIALIZACAO INICIADA | netId={message.netId} | frame={Time.frameCount}");
+
+        GameObject player = _container.InstantiatePrefab(playerPrefab, message.position, message.rotation, null);
         player.name = "NetworkPlayer_Client";
 
-        if (_container != null)
-        {
-            _container.InjectGameObject(player);
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] PREFAB INSTANCIADO E INJETADO | netId={message.netId} | frame={Time.frameCount}");
 
-            LogService.Log(
-                "[NM] Player do cliente recebeu injecao Zenject."
-            );
-        }
-        else
-        {
-            LogService.LogError(
-                "[NM] Container nulo ao criar Player no cliente."
-            );
-        }
+        LogService.Log("[NM] Player do cliente recebeu injecao Zenject.");
 
         return player;
     }
@@ -337,24 +369,34 @@ public class EOSMirrorNetworkManager : NetworkManager
         if (NetworkServer.active)
         {
             _serverGameplayReady = true;
-
+            Debug.Log($"[NETCODE][SERVER] GAMEPLAY PRONTA | serverActive={NetworkServer.active} | pendingPlayers={_pendingPlayers.Count} | frame={Time.frameCount}");
             ProcessPendingPlayers();
         }
 
-        _clientGameplayReady = true;
-
-        TryRequestLocalPlayer();
+        if (NetworkClient.active)
+        {
+            _clientGameplayReady = true;
+            Debug.Log($"[NETCODE][CLIENT] GAMEPLAY PRONTA | clientConnected={NetworkClient.isConnected} | frame={Time.frameCount}");
+            TryRequestLocalPlayer();
+        }
     }
 
     private void TryRequestLocalPlayer()
     {
-        if (!_clientGameplayReady || _playerRequested)
+        if (!_clientGameplayReady)
+        {
+            Debug.Log($"[NETCODE][PLAYER][CLIENT] AGUARDANDO SCENE | frame={Time.frameCount}");
+            return;
+        }
+
+        if (_playerRequested)
         {
             return;
         }
 
-        if (!NetworkClient.isConnected)
+        if (!NetworkClient.isConnected || NetworkClient.connection == null || !NetworkClient.connection.isAuthenticated)
         {
+            Debug.Log($"[NETCODE][PLAYER][CLIENT] AGUARDANDO CONEXAO AUTENTICADA | frame={Time.frameCount}");
             return;
         }
 
@@ -364,20 +406,33 @@ public class EOSMirrorNetworkManager : NetworkManager
             return;
         }
 
-        if (!NetworkClient.ready)
+        if (!NetworkClient.ready && !NetworkClient.Ready())
         {
-            NetworkClient.Ready();
+            Debug.LogError("[NETCODE][PLAYER][CLIENT] Falha em NetworkClient.Ready().");
+            return;
         }
 
-        _playerRequested = true;
+        Debug.Log($"[NETCODE][PLAYER][CLIENT] READY ENVIADO | frame={Time.frameCount}");
 
-        NetworkClient.AddPlayer();
+        if (NetworkClient.AddPlayer())
+        {
+            _playerRequested = true;
+            Debug.Log($"[NETCODE][PLAYER][CLIENT] PEDIDO DE PLAYER ENVIADO | frame={Time.frameCount}");
+        }
+        else
+        {
+            Debug.LogError("[NETCODE][PLAYER][CLIENT] Falha em NetworkClient.AddPlayer().");
+        }
     }
 
     private void ProcessPendingPlayers()
     {
         if (!_serverGameplayReady)
+        {
             return;
+        }
+
+        Debug.Log($"[NETCODE][PLAYER][SERVER] PROCESSANDO SPAWNS PENDENTES | count={_pendingPlayers.Count} | frame={Time.frameCount}");
 
         NetworkConnectionToClient[] pending =
             new NetworkConnectionToClient[_pendingPlayers.Count];

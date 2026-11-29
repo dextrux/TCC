@@ -64,7 +64,23 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
         public async Awaitable LoadEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource)
         {
             GamePlayInitatorEnterData enterData = (GamePlayInitatorEnterData)enterDataObject;
+
+            Scene gameplayScene = SceneManager.GetSceneByName(ScenesType.GamePlayScene.ToString());
+            Debug.Log($"[NETCODE][SCENE] GamePlayScene | isLoaded={gameplayScene.isLoaded} | frame={Time.frameCount}");
+            Debug.Log($"[NETCODE][SCENE] LEVEL LOAD INICIADO | address={enterData.LevelToEnter} | frame={Time.frameCount}");
+
             await _commandFactory.CreateCommandAsync<LoadGamePlayStateCommand>().SetEnterData(enterData).Execute(cancellationTokenSource);
+
+            LevelScenarioView loadedLevel = _levelScenarioController.CurrentLevelView;
+
+            if (loadedLevel != null && loadedLevel.gameObject.scene.IsValid() && loadedLevel.gameObject.scene.isLoaded)
+            {
+                Debug.Log($"[NETCODE][SCENE] LEVEL LOAD CONCLUIDO | scene={loadedLevel.gameObject.scene.name} | isLoaded={loadedLevel.gameObject.scene.isLoaded} | frame={Time.frameCount}");
+            }
+            else
+            {
+                Debug.LogError($"[NETCODE][SCENE] LEVEL LOAD INCOMPLETO | address={enterData.LevelToEnter} | frame={Time.frameCount}");
+            }
         }
 
         public async Awaitable StartEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource)
@@ -81,10 +97,20 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
                 .SetEnterData(enterData)
                 .Execute(cancellationTokenSource);
 
+            LevelScenarioView levelView = _levelScenarioController.CurrentLevelView;
+
+            if (levelView == null || !levelView.gameObject.scene.IsValid() || !levelView.gameObject.scene.isLoaded)
+            {
+                Debug.LogError($"[NETCODE][SCENE] GAMEPLAY NAO PRONTA | spawn bloqueado | mode={enterData.SessionMode} | frame={Time.frameCount}");
+                return;
+            }
+
+            Debug.Log($"[NETCODE][SCENE] GAMEPLAY SCENE VALIDADA | scene={levelView.gameObject.scene.name} | mode={enterData.SessionMode} | frame={Time.frameCount}");
+
             // Somente Offline e Host processam a percepção de ruído pela IA.
             if (offline || host)
             {
-                _levelScenarioController.CurrentLevelView.Setup(_noiseManager);
+                levelView.Setup(_noiseManager);
             }
 
             // Somente o Host cria objetos e inimigos.
@@ -93,9 +119,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
                 _worldObjectSpawner.StartSpawning();
                 _worldEnemySpawner.StartSpawning();
             }
-            
+
             if (!offline)
             {
+                Debug.Log($"[NETCODE][SCENE] GAMEPLAY PREPARADA | autorizando Mirror | mode={enterData.SessionMode} | frame={Time.frameCount}");
                 _networkService.NotifyGameplayReady();
             }
         }
