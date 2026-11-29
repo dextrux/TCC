@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
@@ -23,6 +24,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         [Tooltip("Quanto acima dos olhos ainda eh visto. Para baixo a visao vai ate o chao")]
         [SerializeField] private float maxHeightAboveEyes = 0.5f;
 
+        [Header("Raio de morte")]
+        [Tooltip("Raio curto ao redor do corpo do inimigo. Quem entra nele dispara o evento de morte, em qualquer direcao (sem cone). 0 desliga")]
+        public float killRadius = 1.2f;
+        [Tooltip("Exige que nao haja parede entre o inimigo e o alvo")]
+        [SerializeField] private bool killRequiresLineOfSight = true;
+
         // Somente para debug (Inspector e FieldOfViewEditor)
         public bool canSeePlayer;
         public Transform VisibleTarget { get; private set; }
@@ -30,12 +37,40 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private const float SampleMargin = 0.1f;
 
         private readonly Collider[] _buffer = new Collider[16];
+        private readonly Collider[] _killBuffer = new Collider[16];
 
         public Vector3 EyePosition => eyes != null ? eyes.position : transform.position;
 
         public Vector3 EyeForward => transform.forward;
 
         public float FloorY => transform.position.y;
+
+        // Centro do raio de morte: meio do corpo (entre o pe e os olhos)
+        public Vector3 KillCenter => Vector3.Lerp(transform.position, EyePosition, 0.5f);
+
+        /// <summary>
+        /// Alvos dentro do raio de morte, em qualquer direcao (inclusive atras). Preenche "results" e retorna a quantidade.
+        /// </summary>
+        public int GetTargetsInKillRadius(List<Transform> results)
+        {
+            results.Clear();
+            if (killRadius <= 0f) return 0;
+
+            var eye = EyePosition;
+            var count = Physics.OverlapSphereNonAlloc(KillCenter, killRadius, _killBuffer, targetMask);
+
+            for (var i = 0; i < count; i++)
+            {
+                var targetCollider = _killBuffer[i];
+
+                if (killRequiresLineOfSight && !HasLineOfSight(eye, targetCollider.bounds)) continue;
+
+                var target = targetCollider.transform;
+                if (!results.Contains(target)) results.Add(target);
+            }
+
+            return results.Count;
+        }
 
         public bool TryGetVisibleTarget(out Transform target)
         {

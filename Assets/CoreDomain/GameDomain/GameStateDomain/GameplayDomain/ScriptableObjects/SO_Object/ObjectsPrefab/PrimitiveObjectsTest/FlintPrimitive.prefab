@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: -6860084246777376954}
   - component: {fileID: 2370869168113534745}
   m_Layer: 0
-  m_Name: Flint
+  m_Name: FlintPrimitive
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -22,6 +22,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     public class EnemyModel
     {
         private float _waitTimer;
+        private int _waypointDirection = 1;
 
         public EnemyState State { get; private set; } = EnemyState.Patrol;
         public int WaypointIndex { get; private set; }
@@ -67,11 +68,25 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             return true;
         }
 
-        public int NextWaypoint(int count)
+        public int NextWaypoint(int count, bool pingPong = false)
         {
             if (count <= 0) return 0;
 
-            WaypointIndex = (WaypointIndex + 1) % count;
+            if (!pingPong || count == 1)
+            {
+                WaypointIndex = (WaypointIndex + 1) % count;
+                return WaypointIndex;
+            }
+
+            // Ao chegar numa ponta, inverte o sentido em vez de voltar ao primeiro
+            var next = WaypointIndex + _waypointDirection;
+            if (next < 0 || next >= count)
+            {
+                _waypointDirection = -_waypointDirection;
+                next = WaypointIndex + _waypointDirection;
+            }
+
+            WaypointIndex = next;
             return WaypointIndex;
         }
     }

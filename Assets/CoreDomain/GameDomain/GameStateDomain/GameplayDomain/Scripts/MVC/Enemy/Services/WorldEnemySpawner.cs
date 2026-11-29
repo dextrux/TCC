@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using UnityEngine;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
@@ -16,6 +18,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private readonly Dictionary<EnemySpawnPoint, IEnemyController> _controllers = new();
 
         private bool _isRunning;
+
+        // Repassa a morte de qualquer inimigo: quem trata (game over, respawn) assina aqui
+        public event Action<IEnemyController, Transform> PlayerKilled;
 
         public WorldEnemySpawner(EnemyFactory enemyFactory, IUpdateSubscriptionService updateSubscriptionService,
             INoiseManager noiseManager)
@@ -60,9 +65,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
                 spawnPoint.Configuration,
                 view,
                 spawnPoint.GetWaypointPositions(),
+                spawnPoint.PingPongPatrol,
                 _updateSubscriptionService,
                 _noiseManager);
 
+            controller.PlayerKilled += player => PlayerKilled?.Invoke(controller, player);
             controller.Setup();
             _controllers.Add(spawnPoint, controller);
         }

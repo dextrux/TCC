@@ -7,8 +7,8 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: GodRays_material
-  m_Shader: {fileID: 4800000, guid: 34112f32faaa7ce4caa329eab18688f3, type: 3}
+  m_Name: Custom_CloudParticle
+  m_Shader: {fileID: 4800000, guid: 67d29af2ab9cd6f4ea44130009cb1401, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,13 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Anisotropy: 0.396
-    - _BaseHeight: 0
-    - _Density: 0.062
-    - _HeightFalloff: 0.248
-    - _Intensity: 3.62
-    - _MaxDistance: 14.4
+    - _Density: 0.536
+    - _NoiseScale: 3.5
+    - _Softness: 0.661
     m_Colors:
-    - _Tint: {r: 0.65, g: 0.78, b: 1, a: 1}
+    - _MainTint: {r: 1, g: 0.8816601, b: 0.62578607, a: 1}
+    - _ShadowTint: {r: 0.54999995, g: 0.6, b: 0.72, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

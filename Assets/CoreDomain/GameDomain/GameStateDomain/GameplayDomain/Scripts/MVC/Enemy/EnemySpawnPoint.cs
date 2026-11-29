@@ -11,8 +11,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public EnemyConfigurationSo Configuration => configuration;
 
         [Header("Patrol")]
-        [Tooltip("Rota de patrulha em ordem. O inimigo volta ao primeiro depois do ultimo")]
         [SerializeField] private Transform[] waypoints;
+        [Tooltip("True faz caminho de volta; false volta pro primeiro")]
+        [SerializeField] private bool pingPongPatrol = true;
+        public bool PingPongPatrol => pingPongPatrol;
         
         [Header("Debug Gizmos")]
         [SerializeField] private bool showGizmos = true;
@@ -64,6 +66,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
                 if (waypoints[i] == null) continue;
 
                 Gizmos.DrawWireSphere(waypoints[i].position, 0.3f);
+
+                // Ida e volta: nao existe linha do ultimo para o primeiro
+                if (pingPongPatrol && i == waypoints.Length - 1) continue;
 
                 var next = waypoints[(i + 1) % waypoints.Length];
                 if (next != null) Gizmos.DrawLine(waypoints[i].position, next.position);
