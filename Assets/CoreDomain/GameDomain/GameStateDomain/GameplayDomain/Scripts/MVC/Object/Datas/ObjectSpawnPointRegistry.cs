@@ -25,8 +25,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         public static void RegisterObject(ObjectSpawnPoint point)
         {
             if (Points.Contains(point)) return;
-            
-            LogService.Log($"Registering point {point.Configuration.ObjectName}");
+
+            //LogService.Log($"Registering point {point.Configuration.ObjectName}");
             Points.Add(point);
             Registered?.Invoke(point);
         }
