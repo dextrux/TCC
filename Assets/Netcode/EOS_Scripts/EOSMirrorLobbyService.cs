@@ -12,7 +12,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
     private const string RoomCodeAttribute = "id_jogo";
     private const int CodeLength = 6;
     private const int MaxCodeAttempts = 10;
-    private const int DefaultMaxPlayers = 2;
+    private const int DefaultMaxPlayers = 3;
     private const uint DiagnosticSearchLimit = 100;
 
     private enum LobbyOperation
@@ -328,7 +328,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
 
         if (_isHost)
         {
-            SetStatus(count == DefaultMaxPlayers ? "Todos conectados. Você pode iniciar a partida." : "Você pode iniciar a partida ou aguardar outro jogador.");
+            SetStatus(count == DefaultMaxPlayers ? "Todos conectados. Você pode iniciar a partida." : "Você pode iniciar a partida ou aguardar outros jogadores.");
         }
         else
         {
