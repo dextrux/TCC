@@ -33,7 +33,6 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
     [Inject]
     private void Construct(IPlayerController playerController) {
         _playerController = playerController;
-        Debug.LogError("Bindou player controller: " + (playerController == null).ToString());
     }
 
     public override void OnStartClient() {
@@ -47,6 +46,9 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
         base.OnStartLocalPlayer();
 
         _isLocal = true;
+        playerCamera = Camera.main;
+        playerCamera.transform.SetParent(cameraPivot);
+        playerCamera.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         ActivateLocalCamera();
         HideOwnerVisuals();
         InitializeRotationFromTransform();
@@ -56,8 +58,8 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
 
     public override void OnStopLocalPlayer() {
         base.OnStopLocalPlayer();
-
         _isLocal = false;
+        playerCamera.transform.SetParent(null);
         _playerController?.ReleasePLayerView(this);
     }
 
