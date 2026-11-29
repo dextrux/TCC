@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -17,7 +18,8 @@ public class QuickTimeEventUI : MonoBehaviour
 
     private void Awake()
     {
-        qtePanel.SetActive(false);
+        if (qtePanel != null)
+            qtePanel.SetActive(false);
     }
 
     public void ShowLetter(string letter)
@@ -34,18 +36,30 @@ public class QuickTimeEventUI : MonoBehaviour
     public void UpdateTimer(float normalizedTime)
     {
         if (timerSlider != null)
+        {
             timerSlider.value = Mathf.Clamp01(normalizedTime);
+        }
+    }
+
+    public void ShowWaiting()
+    {
+        qtePanel.SetActive(true);
+        qteText.text = "AGUARDANDO OUTRO JOGADOR...";
+
+        if (timerSlider != null)
+            timerSlider.value = 0f;
     }
 
     public void ShowResult(string message)
     {
+        StopHideCoroutine();
+
         qtePanel.SetActive(true);
         qteText.text = message;
 
         if (timerSlider != null)
             timerSlider.value = 0f;
 
-        StopHideCoroutine();
         hideCoroutine = StartCoroutine(HideAfterDelay());
     }
 
