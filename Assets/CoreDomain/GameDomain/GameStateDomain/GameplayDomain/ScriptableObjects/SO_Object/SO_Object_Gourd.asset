@@ -28,4 +28,4 @@ MonoBehaviour:
   blockedAction: 
   prefab: {fileID: 4381647251792239114, guid: d77c88d30bb7ff7469664648cc3e63b4, type: 3}
   icon: {fileID: 0}
-  heldPrefab: {fileID: 4594121756430815185, guid: d77c88d30bb7ff7469664648cc3e63b4, type: 3}
+  heldPrefab: {fileID: 4594121756430815185, guid: 168aeb8b080dc6c45aa7e48b354e85db, type: 3}
