@@ -47,7 +47,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         NetworkServer.RegisterHandler<PlayerMovementInputMessage>(OnPlayerMovementInputMessage);
 
         _networkQuickTimeEventService?.SetUp();
-
         _networkSoundService?.SetUp();
         _networkInventoryService?.SetUp();
         _networkDeathService?.SetUp();
@@ -88,6 +87,9 @@ public class EOSMirrorNetworkManager : NetworkManager
         _playerRequested = false;
         _clientStartGamePending = false;
 
+        NetworkClient.RegisterHandler<PlayerConnectionNotificationMessage>(OnPlayerConnectionNotificationMessage);
+        NetworkClient.RegisterHandler<LobbyPlayerCountMessage>(OnLobbyPlayerCountMessage);
+        NetworkClient.RegisterHandler<LobbyStartGameMessage>(OnLobbyStartGameMessage);
         // Substitui o registro padrão pelo spawn personalizado.
         if (playerPrefab != null)
         {
@@ -120,6 +122,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _playerRequested = false;
         _clientStartGamePending = false;
 
+        NetworkClient.UnregisterHandler<PlayerConnectionNotificationMessage>();
         NetworkClient.UnregisterHandler<LobbyPlayerCountMessage>();
         NetworkClient.UnregisterHandler<LobbyStartGameMessage>();
 
@@ -133,29 +136,19 @@ public class EOSMirrorNetworkManager : NetworkManager
         base.OnStopClient();
     }
 
-    /*public override void OnServerConnect(NetworkConnectionToClient connection)
-    {
-        base.OnServerConnect(connection);
-
-        BroadcastLobbyPlayerCount();
-
-        Z esteve aqui
-    }
-    */
-
     public override void OnServerConnect(NetworkConnectionToClient connection)
     {
         base.OnServerConnect(connection);
-
-        /*LogService.LogTopic(
-            "Jogador conectado. Connection ID: " + connection.connectionId,
-            LogTopicType.GameState
-        );*/
 
         LogService.LogTopic(
             "<color=#FF00FF>JOGADOR CONECTADO!</color> Connection ID: " + connection.connectionId,
             LogTopicType.GameState
         );
+
+        NetworkServer.SendToAll(new PlayerConnectionNotificationMessage
+        {
+            Message = $"Jogador {connection.connectionId} conectou na partida."
+        });
 
         BroadcastLobbyPlayerCount();
 
@@ -207,19 +200,8 @@ public class EOSMirrorNetworkManager : NetworkManager
         LogService.Log("Mirror client connected.");
     }
 
-    /*{
-        _lobbyService?.Value.HandleMirrorDisconnected();
-
-        base.OnClientDisconnect();
-    }*/
-
     public override void OnClientDisconnect()
     {
-        /*LogService.LogTopic(
-            "Cliente desconectado do servidor.",
-            LogTopicType.GameState
-        );*/
-
         LogService.LogTopic(
             "<color=#FF00FF>CLIENTE DESCONECTADO DO SERVIDOR!</color>",
             LogTopicType.GameState
@@ -308,7 +290,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         if (!added)
         {
             LogService.LogError(
-                $"[NM] Falha ao associar Player à conexão {connection.connectionId}");
+                $"[NM] Falha ao associar Player � conex�o {connection.connectionId}");
 
             return;
         }
@@ -491,34 +473,36 @@ public class EOSMirrorNetworkManager : NetworkManager
         _lobbyService.Value.HandleGameStarted();
     }
 
-    /*public override void OnServerDisconnect(NetworkConnectionToClient connection)
+    public override void OnServerDisconnect(NetworkConnectionToClient connection)
     {
+        int disconnectedId = connection.connectionId;
+
         _pendingPlayers.Remove(connection);
+        _networkInventoryService?.RemovePlayer(disconnectedId);
 
-        _networkInventoryService?.RemovePlayer(connection.connectionId);
+        LogService.LogTopic(
+            "<color=#FF00FF>JOGADOR DESCONECTADO!</color> Connection ID: " + disconnectedId,
+            LogTopicType.GameState
+        );
 
-        LogService.Log("Player disconnected. Connection ID: " + connection.connectionId);
+        NetworkServer.SendToAll(new PlayerConnectionNotificationMessage
+        {
+            Message = $"Jogador {disconnectedId} desconectou da partida."
+        });
 
         base.OnServerDisconnect(connection);
 
         BroadcastLobbyPlayerCount(connection);
     }
-    */
 
-    public override void OnServerDisconnect(NetworkConnectionToClient connection)
+    private void OnPlayerConnectionNotificationMessage(PlayerConnectionNotificationMessage message)
     {
-        _pendingPlayers.Remove(connection);
+        ConnectionNotificationUI notificationUI = FindFirstObjectByType<ConnectionNotificationUI>();
 
-        _networkInventoryService?.RemovePlayer(connection.connectionId);
-
-        LogService.LogTopic(
-            "<color=#FF00FF>JOGADOR DESCONECTADO!</color> Connection ID: " + connection.connectionId,
-            LogTopicType.GameState
-        );
-
-        base.OnServerDisconnect(connection);
-
-        BroadcastLobbyPlayerCount(connection);
+        if (notificationUI != null)
+        {
+            notificationUI.ShowNotification(message.Message);
+        }
     }
 
     private void OnPlayerCameraInputMessage(NetworkConnectionToClient connection, PlayerCameraInputMessage message)
