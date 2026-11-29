@@ -12,12 +12,8 @@ public class LobbyController : ILobbyController
 
     private bool _transitioning;
 
-<<<<<<< Updated upstream
-    public LobbyController(LobbyView lobbyView, Transform viewParent, IStateMachineService stateMachineService, GamePlayState.Factory gamePlayStateFactory, INetworkLobbyService networkLobbyService)
-=======
     public LobbyController(LobbyView lobbyView, Transform viewParent, IStateMachineService stateMachineService,
         GamePlayState.Factory gamePlayStateFactory, INetworkLobbyService networkLobbyService)
->>>>>>> Stashed changes
     {
         _stateMachineService = stateMachineService;
         _gamePlayStateFactory = gamePlayStateFactory;
@@ -133,10 +129,7 @@ public class LobbyController : ILobbyController
         }
 
         _transitioning = true;
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
         _lobbyView.gameObject.SetActive(false);
 
         GamePlayInitatorEnterData enterData = new GamePlayInitatorEnterData(sceneToLoad, sessionMode, hostProductUserId);

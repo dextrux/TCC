@@ -7,7 +7,8 @@
         "Unity.Netcode.Runtime",
         "CorePluginsAssembly",
         "NetworkAssembly",
-        "Mirror"
+        "Mirror",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

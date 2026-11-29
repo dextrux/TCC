@@ -1,7 +1,8 @@
 using System;
 using UnityEngine.InputSystem;
+using Zenject;
 
-public interface IInputService : IDisposable {
+public interface IInputService : IInitializable, IDisposable {
     GameInputActions InputActions { get; }
 
     IDisposable Subscribe(InputAction action, Action<InputAction.CallbackContext> callback);

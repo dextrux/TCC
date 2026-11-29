@@ -1,14 +1,28 @@
+using System;
 using CoreDomain.Scripts.Services.UpdateService;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using Zenject;
 
 public class PlayerController : IPlayerController, IFixedUpdatable {
-    private IMirrorPlayerView _playerView;
-    private EOSMirrorNetworkManager _mirrorNetworkManager;
-    private Vector2 _movementInput;
+    private readonly IInputService _inputService;
+    private readonly EOSMirrorNetworkManager _mirrorNetworkManager;
 
-    public PlayerController(EOSMirrorNetworkManager mirrorNetworkManager) {
+    private readonly IDisposable _moveSubscription;
+    private readonly IDisposable _lookSubscription;
+
+    private IMirrorPlayerView _playerView;
+    private Vector2 _movementInput;
+    private Vector2 _lookInput;
+
+    public PlayerController(
+        IInputService inputService,
+        EOSMirrorNetworkManager mirrorNetworkManager) {
+        _inputService = inputService ?? throw new ArgumentNullException(nameof(inputService));
         _mirrorNetworkManager = mirrorNetworkManager;
-        _movementInput = Vector2.zero;
+
+        _moveSubscription = _inputService.Subscribe(_inputService.InputActions.Player.Move, OnMove);
+        _lookSubscription = _inputService.Subscribe(_inputService.InputActions.Player.Look, OnLook);
     }
 
     public void BindPLayerView(IMirrorPlayerView playerView) {
@@ -16,15 +30,41 @@ public class PlayerController : IPlayerController, IFixedUpdatable {
     }
 
     public void ReleasePLayerView(IMirrorPlayerView playerView) {
-        _playerView = playerView;
+        if (_playerView == playerView) {
+            _playerView = null;
+            _movementInput = Vector2.zero;
+            _lookInput = Vector2.zero;
+        }
     }
 
-    public void SetMovementInput(Vector2 newInput) {
-        _movementInput = newInput;
+    private void OnMove(InputAction.CallbackContext context) {
+        if (context.canceled) {
+            _movementInput = Vector2.zero;
+            return;
+        }
+
+        _movementInput = context.ReadValue<Vector2>();
+    }
+
+    private void OnLook(InputAction.CallbackContext context) {
+        if (context.canceled) {
+            _lookInput = Vector2.zero;
+            return;
+        }
+
+        _lookInput = context.ReadValue<Vector2>();
     }
 
     public void ManagedFixedUpdate() {
-        if (_playerView == null) return;
-        _playerView.ClientApplyMovementInput(_movementInput);
+        if (_playerView == null || !_playerView.IsLocalPlayer) return;
+
+        _playerView.ClientApplyCameraInput(_lookInput);
+        _playerView.ClientApplyMovementInput(_movementInput, Time.fixedDeltaTime);
+        _lookInput = Vector2.zero;
+    }
+
+    public void Dispose() {
+        _moveSubscription?.Dispose();
+        _lookSubscription?.Dispose();
     }
 }

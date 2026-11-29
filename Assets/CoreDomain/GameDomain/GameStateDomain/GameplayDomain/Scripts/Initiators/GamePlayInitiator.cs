@@ -15,6 +15,9 @@ using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.SceneService;
 using CoreDomain.Scripts.Utils;
 using UnityEngine;
+using CoreDomain.Scripts.Services.NetworkServices;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
+using CoreDomain.GameDomain.Scripts.AudioSystem.Interfaces;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiators
 {
@@ -42,7 +45,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
             IGameplayNetworkBridge gameplayNetworkBridge,INetworkService networkService,
             INetworkInventoryService networkInventoryService, IInventoryManager inventoryManager, 
             IWorldObjectSpawner worldObjectSpawner, IInventoryActionManager inventoryActionManager,
-            IWorldEnemySpawner worldEnemySpawner, INetworkService networkService)
+            IWorldEnemySpawner worldEnemySpawner)
         {
             _commandFactory = commandFactory;
             _sceneInitiatorsService = sceneInitiatorsService;

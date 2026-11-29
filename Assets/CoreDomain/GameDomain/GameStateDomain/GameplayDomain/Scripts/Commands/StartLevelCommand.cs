@@ -24,11 +24,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands 
         }
 
         public async Awaitable Execute(CancellationTokenSource cancellationTokenSource) {
-<<<<<<< Updated upstream
-            _inputManager.Setup();
-            _inputManager.EnablePLayerInput();
-=======
->>>>>>> Stashed changes
             //Inserir await para iniciar a fase com algum comando
             //Os NoiseListeners serao registrados pelo GamePlayInitiator apos iniciar a sessao.
         }

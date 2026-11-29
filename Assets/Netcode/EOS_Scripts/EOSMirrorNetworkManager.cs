@@ -24,7 +24,9 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     
     [Inject]
-    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, LazyInject<EOSMirrorLobbyService> lobbyService, DiContainer container)
+    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService,
+        INetworkQuickTimeEventService networkQuickTimeEventService, LazyInject<EOSMirrorLobbyService> lobbyService,
+        DiContainer container)
     {
         _networkSoundService = networkSoundService;
         _networkInventoryService = networkInventoryService;
@@ -40,9 +42,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         _serverGameplayReady = false;
         _serverLobbyGameStarted = false;
         _pendingPlayers.Clear();
-
-        NetworkServer.RegisterHandler<PlayerCameraInputMessage>(OnPlayerCameraInputMessage);
-        NetworkServer.RegisterHandler<PlayerMovementInputMessage>(OnPlayerMovementInputMessage);
 
         _networkQuickTimeEventService?.SetUp();
 
@@ -62,9 +61,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkInventoryService?.StopServer();
 
         _networkQuickTimeEventService?.StopServer();
-
-        NetworkServer.UnregisterHandler<PlayerCameraInputMessage>();
-        NetworkServer.UnregisterHandler<PlayerMovementInputMessage>();
 
         base.OnStopServer();
     }
@@ -201,18 +197,8 @@ public class EOSMirrorNetworkManager : NetworkManager
         LogService.Log("Mirror client connected.");
     }
 
-    /*{
-        _lobbyService?.Value.HandleMirrorDisconnected();
-
-        base.OnClientDisconnect();
-    }*/
-
     public override void OnClientDisconnect()
     {
-        /*LogService.LogTopic(
-            "Cliente desconectado do servidor.",
-            LogTopicType.GameState
-        );*/
 
         LogService.LogTopic(
             "<color=#FF00FF>CLIENTE DESCONECTADO DO SERVIDOR!</color>",
@@ -485,20 +471,6 @@ public class EOSMirrorNetworkManager : NetworkManager
         _lobbyService.Value.HandleGameStarted();
     }
 
-    /*public override void OnServerDisconnect(NetworkConnectionToClient connection)
-    {
-        _pendingPlayers.Remove(connection);
-
-        _networkInventoryService?.RemovePlayer(connection.connectionId);
-
-        LogService.Log("Player disconnected. Connection ID: " + connection.connectionId);
-
-        base.OnServerDisconnect(connection);
-
-        BroadcastLobbyPlayerCount(connection);
-    }
-    */
-
     public override void OnServerDisconnect(NetworkConnectionToClient connection)
     {
         _pendingPlayers.Remove(connection);
@@ -513,41 +485,5 @@ public class EOSMirrorNetworkManager : NetworkManager
         base.OnServerDisconnect(connection);
 
         BroadcastLobbyPlayerCount(connection);
-    }
-
-    private void OnPlayerCameraInputMessage(NetworkConnectionToClient connection, PlayerCameraInputMessage message)
-    {
-        if (connection.identity == null)
-        {
-            return;
-        }
-
-        //MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
-
-        //if (playerCamera == null)
-        //{
-        //    LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-        //    return;
-        //}
-
-        //playerCamera.ServerApplyCameraInput(message.CameraInput);
-    }
-
-    private void OnPlayerMovementInputMessage(NetworkConnectionToClient connection, PlayerMovementInputMessage message)
-    {
-        if (connection.identity == null)
-        {
-            return;
-        }
-
-        //MirrorPlayerView playerCamera = connection.identity.GetComponent<MirrorPlayerView>();
-
-        //if (playerCamera == null)
-        //{
-        //    LogService.LogWarning("MirrorPlayerCamera was not found on the connected player.");
-        //    return;
-        //}
-
-        //playerCamera.ClientApplyMovementInput(message.MovementInput);
     }
 }

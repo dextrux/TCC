@@ -1,7 +1,6 @@
-using UnityEngine;
+using System;
 
-public interface IPlayerController {
-    public void BindPLayerView(IMirrorPlayerView playerView);
-    public void ReleasePLayerView(IMirrorPlayerView playerView);
-    public void SetMovementInput(Vector2 newInput);
+public interface IPlayerController : IDisposable {
+    void BindPLayerView(IMirrorPlayerView playerView);
+    void ReleasePLayerView(IMirrorPlayerView playerView);
 }

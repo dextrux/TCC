@@ -21,10 +21,7 @@ public class GameInstaler : MonoInstaller {
         Container.BindFactory<GamePlayInitatorEnterData, GamePlayState, GamePlayState.Factory>();
         Container.BindFactory<LobbyInitiatorEnterData, LobbyState, LobbyState.Factory>().AsSingle().NonLazy();
 
-<<<<<<< Updated upstream
-=======
         Container.Bind<IInputService>().To<InputService>().AsSingle().NonLazy();
->>>>>>> Stashed changes
         Container.Bind<AudioSetting>().FromInstance(audioSetting).AsSingle();
 
         Container.BindFactory<AudioSourcePooled, AudioSourcePooled.Factory>()
