@@ -3,8 +3,10 @@ using CoreDomain.Scripts.Services.Logger.Base;
 using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Zenject;
 
 public class EOSMirrorNetworkManager : NetworkManager
@@ -14,7 +16,6 @@ public class EOSMirrorNetworkManager : NetworkManager
     private INetworkQuickTimeEventService _networkQuickTimeEventService;
     private INetworkDeathService _networkDeathService;
     private LazyInject<EOSMirrorLobbyService> _lobbyService;
-    private DiContainer _container;
 
     private bool _serverGameplayReady;
     private bool _serverLobbyGameStarted;
@@ -31,14 +32,13 @@ public class EOSMirrorNetworkManager : NetworkManager
     }
 
     [Inject]
-    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, INetworkDeathService deathService, LazyInject<EOSMirrorLobbyService> lobbyService, DiContainer container)
+    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, INetworkDeathService deathService, LazyInject<EOSMirrorLobbyService> lobbyService)
     {
         _networkSoundService = networkSoundService;
         _networkInventoryService = networkInventoryService;
         _networkQuickTimeEventService = networkQuickTimeEventService;
         _networkDeathService  = deathService;
         _lobbyService = lobbyService;
-        _container = container;
     }
 
     public override void OnStartServer()
@@ -294,13 +294,14 @@ public class EOSMirrorNetworkManager : NetworkManager
             spawnRotation = startPosition.rotation;
         }
 
-        if (_container == null)
+        DiContainer gameplayContainer = GetGameplayContainer();
+
+        if (gameplayContainer == null)
         {
-            LogService.LogError("[NM] DiContainer nao foi injetado.");
             return;
         }
 
-        GameObject player = _container.InstantiatePrefab(playerPrefab, spawnPosition, spawnRotation, null);
+        GameObject player = gameplayContainer.InstantiatePrefab(playerPrefab, spawnPosition, spawnRotation, null);
         player.name = "NetworkPlayer_" + connection.connectionId;
 
         Debug.Log($"[NETCODE][PLAYER][SERVER] PREFAB INSTANCIADO E INJETADO | connectionId={connection.connectionId} | position={spawnPosition} | frame={Time.frameCount}");
@@ -313,7 +314,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         if (!added)
         {
             LogService.LogError(
-                $"[NM] Falha ao associar Player � conex�o {connection.connectionId}");
+                $"[NM] Falha ao associar Player a conexao {connection.connectionId}");
 
             Destroy(player);
             return;
@@ -338,15 +339,16 @@ public class EOSMirrorNetworkManager : NetworkManager
             return null;
         }
 
-        if (_container == null)
+        DiContainer gameplayContainer = GetGameplayContainer();
+
+        if (gameplayContainer == null)
         {
-            LogService.LogError("[NM] Container nulo ao criar Player no cliente.");
             return null;
         }
 
         Debug.Log($"[NETCODE][PLAYER][CLIENT] INICIALIZACAO INICIADA | netId={message.netId} | frame={Time.frameCount}");
 
-        GameObject player = _container.InstantiatePrefab(playerPrefab, message.position, message.rotation, null);
+        GameObject player = gameplayContainer.InstantiatePrefab(playerPrefab, message.position, message.rotation, null);
         player.name = "NetworkPlayer_Client";
 
         Debug.Log($"[NETCODE][PLAYER][CLIENT] PREFAB INSTANCIADO E INJETADO | netId={message.netId} | frame={Time.frameCount}");
@@ -354,6 +356,35 @@ public class EOSMirrorNetworkManager : NetworkManager
         LogService.Log("[NM] Player do cliente recebeu injecao Zenject.");
 
         return player;
+    }
+
+    private DiContainer GetGameplayContainer()
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene scene = SceneManager.GetSceneAt(i);
+
+            if (!scene.isLoaded || !string.Equals(scene.name, "GameplayScene", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                if (!root.TryGetComponent<SceneContext>(out SceneContext sceneContext) || sceneContext.Container == null)
+                {
+                    continue;
+                }
+
+                Debug.Log($"[NETCODE][ZENJECT] Container da gameplay encontrado | scene={scene.name} | frame={Time.frameCount}");
+
+                return sceneContext.Container;
+            }
+        }
+
+        Debug.LogError($"[NETCODE][ZENJECT] SceneContext da GameplayScene nao encontrado ou nao inicializado | frame={Time.frameCount}");
+
+        return null;
     }
 
     private void UnspawnClientPlayer(GameObject player)
