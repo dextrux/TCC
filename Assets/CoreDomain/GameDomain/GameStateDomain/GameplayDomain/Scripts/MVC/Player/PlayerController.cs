@@ -17,12 +17,13 @@ public class PlayerController : IPlayerController, IFixedUpdatable {
 
     public PlayerController(
         IInputService inputService,
-        EOSMirrorNetworkManager mirrorNetworkManager) {
+        EOSMirrorNetworkManager mirrorNetworkManager, IUpdateSubscriptionService updateSubscriptionService) {
         _inputService = inputService ?? throw new ArgumentNullException(nameof(inputService));
         _mirrorNetworkManager = mirrorNetworkManager;
 
         _moveSubscription = _inputService.Subscribe(_inputService.InputActions.Player.Move, OnMove);
         _lookSubscription = _inputService.Subscribe(_inputService.InputActions.Player.Look, OnLook);
+        updateSubscriptionService.RegisterFixedUpdatable(this);
     }
 
     public void BindPLayerView(IMirrorPlayerView playerView) {

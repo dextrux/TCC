@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class InputService : IInputService {
@@ -10,6 +11,7 @@ public class InputService : IInputService {
 
     public InputService() {
         InputActions = new GameInputActions();
+        Initialize();
     }
 
     public void Initialize() {
@@ -70,11 +72,15 @@ public class InputService : IInputService {
     public void EnablePlayerInput() {
         InputActions.UI.Disable();
         InputActions.Player.Enable();
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     public void EnableUIInput() {
         InputActions.Player.Disable();
         InputActions.UI.Enable();
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 
     private void Dispatch(InputAction action, InputAction.CallbackContext context) {
