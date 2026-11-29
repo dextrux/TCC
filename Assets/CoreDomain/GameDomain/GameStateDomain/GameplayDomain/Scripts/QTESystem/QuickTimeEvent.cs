@@ -40,7 +40,7 @@ public class QuickTimeEvent : NetworkBehaviour
     private KeyCode[] sequence;
 
     private bool serverQTEActive;
-    private bool localQTEActive;
+    public bool localQTEActive;
     private bool inputSent;
 
     private float localDeadline;
@@ -64,6 +64,11 @@ public class QuickTimeEvent : NetworkBehaviour
         }
 
         UpdateLocalInput();
+    }
+
+    public void StartQTE()
+    {
+        CmdStartQTE();
     }
 
     [Command(requiresAuthority = false)]

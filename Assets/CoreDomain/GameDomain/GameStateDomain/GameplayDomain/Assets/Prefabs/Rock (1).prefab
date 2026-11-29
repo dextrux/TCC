@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 4582959106859076300}
   - component: {fileID: 1361948865494570626}
   - component: {fileID: 787313016619228927}
-  - component: {fileID: 9181459664900237462}
+  - component: {fileID: 3432595954861108677}
   m_Layer: 0
   m_Name: Rock (1)
   m_TagString: Untagged
@@ -92,8 +92,8 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1821546869438600147}
   m_Mesh: {fileID: 8715317231907943896, guid: 0d42cb01e460a38429efda9966a8b14e, type: 3}
---- !u!65 &9181459664900237462
-BoxCollider:
+--- !u!64 &3432595954861108677
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -110,9 +110,10 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.5047812, y: 3.632115, z: 4.028496}
-  m_Center: {x: -0.6062937, y: 0.094243705, z: -0.16455996}
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 8715317231907943896, guid: 0d42cb01e460a38429efda9966a8b14e, type: 3}
 --- !u!1 &5515768528838296981
 GameObject:
   m_ObjectHideFlags: 0
@@ -123,7 +124,6 @@ GameObject:
   m_Component:
   - component: {fileID: 3668326747803116985}
   - component: {fileID: 4743579380691444434}
-  - component: {fileID: 2015556253088677072}
   m_Layer: 0
   m_Name: RockObj
   m_TagString: Untagged
@@ -195,25 +195,3 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &2015556253088677072
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5515768528838296981}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 0
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 6793580640481770557, guid: 60b1f60347f37684ba74a02bc18b14a2, type: 3}
