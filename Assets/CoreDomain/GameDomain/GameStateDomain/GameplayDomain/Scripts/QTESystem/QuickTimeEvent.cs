@@ -1,7 +1,7 @@
-
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
+using UnityEngine.Events;
 
 public enum QTEType
 {
@@ -39,11 +39,20 @@ public class QuickTimeEvent : NetworkBehaviour
 
     private KeyCode[] sequence;
 
-    private bool serverQTEActive;
-    public bool localQTEActive;
+    [SerializeField] private bool serverQTEActive;
+    [SerializeField] private bool localQTEActive;
     private bool inputSent;
 
     private float localDeadline;
+
+    /// <summary>
+    ///  Area (QteTrigger) que iniciou o QTE em andamento. Vazio = iniciado sem area (tecla F)
+    /// </summary>
+    private string activeAreaId;
+    
+    public event System.Action<string> QteSucceeded;
+    
+    public event System.Action<string> QteSucceededOnClients;
 
     private void Update()
     {
@@ -58,7 +67,7 @@ public class QuickTimeEvent : NetworkBehaviour
         if (!localQTEActive)
         {
             if (Input.GetKeyDown(KeyCode.F))
-                CmdStartQTE();
+                CmdStartQTE(string.Empty);
 
             return;
         }
@@ -68,11 +77,17 @@ public class QuickTimeEvent : NetworkBehaviour
 
     public void StartQTE()
     {
-        CmdStartQTE();
+        CmdStartQTE(string.Empty);
+    }
+
+    // Chamado pelo QteTrigger da area: o servidor guarda quem iniciou para avisar a area certa no fim
+    public void StartQTE(string areaId)
+    {
+        CmdStartQTE(areaId ?? string.Empty);
     }
 
     [Command(requiresAuthority = false)]
-    private void CmdStartQTE(NetworkConnectionToClient sender = null)
+    private void CmdStartQTE(string areaId, NetworkConnectionToClient sender = null)
     {
         if (sender == null || sender.identity == null)
             return;
@@ -113,6 +128,7 @@ public class QuickTimeEvent : NetworkBehaviour
             ];
         }
 
+        activeAreaId = areaId;
         serverQTEActive = true;
 
         // Envia a primeira tecla para cada participante.
@@ -301,6 +317,22 @@ public class QuickTimeEvent : NetworkBehaviour
 
         participants.Clear();
         sequence = null;
+
+        // Avisa a area que iniciou este QTE (so no sucesso)
+        string finishedAreaId = activeAreaId;
+        activeAreaId = null;
+
+        if (success && !string.IsNullOrEmpty(finishedAreaId))
+        {
+            QteSucceeded?.Invoke(finishedAreaId);
+            RpcQteSucceeded(finishedAreaId);
+        }
+    }
+
+    [ClientRpc]
+    private void RpcQteSucceeded(string areaId)
+    {
+        QteSucceededOnClients?.Invoke(areaId);
     }
 
     [TargetRpc]
