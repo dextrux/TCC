@@ -12,7 +12,7 @@ public class EOSMirrorLobbyService : INetworkLobbyService
     private const string RoomCodeAttribute = "id_jogo";
     private const int CodeLength = 6;
     private const int MaxCodeAttempts = 10;
-    private const int DefaultMaxPlayers = 3;
+    private const int DefaultMaxPlayers = 2;
     private const uint DiagnosticSearchLimit = 100;
 
     private enum LobbyOperation
