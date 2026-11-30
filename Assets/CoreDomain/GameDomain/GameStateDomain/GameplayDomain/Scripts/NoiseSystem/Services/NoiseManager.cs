@@ -10,13 +10,15 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
     {
         private readonly List<INoiseListener> _noiseListeners = new();
         private readonly NoiseDecaySettings _noiseDecaySettings;
+        private readonly IInGameUIController _inGameUIController;
         
         //Buffer para evitar alocacao de GC
         private readonly RaycastHit[] _hit = new RaycastHit[16];
 
-        public NoiseManager(NoiseDecaySettings noiseDecaySettings)
+        public NoiseManager(NoiseDecaySettings noiseDecaySettings, IInGameUIController inGameUIController)
         {
             _noiseDecaySettings = noiseDecaySettings;
+            _inGameUIController = inGameUIController;
         }
         
         public void RegisterListener(INoiseListener noiseListener)
@@ -33,6 +35,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 
         public void ReportSignal(NoiseSignal noiseSignal)
         {
+            _inGameUIController.UpdateNoiseUI((int)noiseSignal.Loudness);   
             Debug.Log($"Sinal reportado do game object {noiseSignal.Source} na posicao {noiseSignal.Position}");
             foreach (var noiseListener in _noiseListeners)
             {

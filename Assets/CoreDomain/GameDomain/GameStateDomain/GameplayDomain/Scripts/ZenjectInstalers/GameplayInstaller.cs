@@ -18,6 +18,7 @@ public class GameplayInstaller : MonoInstaller
     [SerializeField] private NoiseDecaySettings noiseDecaySettings;
     [SerializeField] private InventoryConfigurationSo _inventoryConfiguration;
     [SerializeField] private ItemCatalogSo _itemCatalogSo;
+    [SerializeField] private InGameUIView _inGameUIView;
 
     public override void InstallBindings()
     {
@@ -49,5 +50,6 @@ public class GameplayInstaller : MonoInstaller
         Container.BindInterfacesTo<WorldEnemySpawner>().AsSingle();
         Container.BindInterfacesTo<InventoryActionManager>().AsSingle();
         Container.Bind<IPlayerController>().To<PlayerController>().AsSingle();
+        Container.BindInterfacesTo<IngameUIController>().AsSingle().WithArguments<IInGameUIView>(_inGameUIView).NonLazy();
     }
 }
