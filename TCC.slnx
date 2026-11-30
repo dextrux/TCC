@@ -8,7 +8,6 @@
   <Project Path="GameDomain.csproj" />
   <Project Path="Mirror.Editor.csproj" />
   <Project Path="CoreEditorAssembly.csproj" />
-  <Project Path="Mirror.Examples.csproj" />
   <Project Path="GameplayAssembly.csproj" />
   <Project Path="kcp2k.csproj" />
   <Project Path="CoreAssembly.csproj" />
