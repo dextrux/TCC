@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object.ScriptableObject;
 using CoreDomain.Scripts.Services.NetworkServices;
+using CoreDomain.Scripts.Services.UpdateService;
 using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,7 +20,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
     ///   Botao esquerdo -> arremessa o item selecionado no ponto mirado
     /// Os slots 1-3 e o scroll continuam sendo tratados pelo InventorySelectionInput.
     /// </summary>
-    public class ThrowTestPlayer : NetworkBehaviour
+    public class ThrowTestPlayer : NetworkBehaviour, IFixedUpdatable
     {
         [Header("Referencias")]
         [Tooltip("Vazio = Camera.main")]
@@ -35,6 +37,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         [Tooltip("Tire a camada do proprio player daqui")]
         [SerializeField] private LayerMask aimMask = ~0;
 
+        private IUpdateSubscriptionService _updateSubscriptionService;
         private INetworkInventoryService _networkInventoryService;
         private readonly List<Vector3> _points = new List<Vector3>();
         private bool _isAiming;
@@ -43,18 +46,30 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         // Funciona se o prefab for injetado pelo Zenject (offline); online o Mirror spawna o player,
         // entao ResolveService() busca o servico nos containers.
         [Inject]
-        public void Construct(INetworkInventoryService networkInventoryService)
-            => _networkInventoryService = networkInventoryService;
+        public void Construct(INetworkInventoryService networkInventoryService, IUpdateSubscriptionService updateSubscriptionService)
+        {
+            _updateSubscriptionService = updateSubscriptionService;
+            _networkInventoryService = networkInventoryService;
+        }
 
-        private void Update()
+        private void Start()
+        {
+            Setup();
+        }
+
+        private void Setup()
+        {
+            _updateSubscriptionService.RegisterFixedUpdatable(this);
+        }
+
+        public void ManagedFixedUpdate()
         {
             // Offline: nao ha NetworkClient. Online: so o player local.
             if (NetworkClient.active && !isLocalPlayer) return;
+            
+            if (GetCamera() == null) return;
 
-            var cam = GetCamera();
-            if (cam == null) return;
-
-            if (Input.GetKeyDown(KeyCode.E)) TryInteract(cam);
+            if (Input.GetKeyDown(KeyCode.E)) TryInteract(GetCamera());
 
             if (Input.GetKeyDown(KeyCode.Mouse1))
             {
@@ -65,8 +80,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
 
             if (!_isAiming) return;
 
-            var origin = cam.position + cam.forward * originForwardOffset;
-            var aimPoint = GetAimPoint(cam);
+            var origin = GetCamera().position + GetCamera().forward * originForwardOffset;
+            var aimPoint = GetAimPoint(GetCamera());
 
             DrawTrajectory(origin, aimPoint);
 
@@ -88,23 +103,41 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         {
             if (cameraTransform != null) return cameraTransform;
 
-            if (Camera.main != null) cameraTransform = Camera.main.transform;
+            // A camera do jogador eh filha do prefab do player (a TempCamera)
+            var childCamera = GetComponentInChildren<Camera>(true);
+            if (childCamera != null) cameraTransform = childCamera.transform;
+            else if (Camera.main != null) cameraTransform = Camera.main.transform;
+
             return cameraTransform;
         }
 
         private void TryInteract(Transform cam)
         {
-            if (!Physics.Raycast(cam.position, cam.forward, out var hit, interactRange, aimMask,
-                    QueryTriggerInteraction.Ignore))
+            var hits = Physics.SphereCastAll(cam.position, 0.25f, cam.forward, interactRange, aimMask,
+                QueryTriggerInteraction.Collide);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+            ObjectView view = null;
+
+            foreach (var hit in hits)
             {
-                Debug.Log("[ThrowTest] E: nada na frente.");
-                return;
+                // A camera fica DENTRO do player: o SphereCast acusa o proprio corpo (ao contrario do Raycast)
+                if (hit.collider.transform.IsChildOf(transform)) continue;
+
+                view = hit.collider.GetComponentInParent<ObjectView>();
+                if (view != null) break;
+
+                // Parede ou chao (nao trigger) na frente do objeto: bloqueia
+                if (!hit.collider.isTrigger)
+                {
+                    Debug.Log($"[ThrowTest] E: '{hit.collider.name}' bloqueia a frente a {hit.distance:F1}m.");
+                    return;
+                }
             }
 
-            var view = hit.collider.GetComponentInParent<ObjectView>();
             if (view == null)
             {
-                Debug.Log($"[ThrowTest] E: '{hit.collider.name}' nao tem ObjectView.");
+                Debug.Log("[ThrowTest] E: nada interagivel na frente.");
                 return;
             }
 
@@ -184,6 +217,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
             }
 
             return _networkInventoryService;
+        }
+
+        private void OnDestroy()
+        {
+            _updateSubscriptionService.UnregisterFixedUpdatable(this);
         }
     }
 }

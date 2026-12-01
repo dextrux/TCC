@@ -694,7 +694,8 @@ MonoBehaviour:
       m_RotationOrder: 4
   _inventoryConfiguration: {fileID: 11400000, guid: ea213d0738a1fd54981cb56156651672, type: 2}
   _itemCatalogSo: {fileID: 11400000, guid: 3b00ee8bcba109543a09131abe9a0ffa, type: 2}
-  _inGameUIView: {fileID: 0}
+  _offeringUiMapping: {fileID: 11400000, guid: 81cda97c4db73ed46a16cc9e81a2b29d, type: 2}
+  _inGameUIView: {fileID: 1034495633}
 --- !u!4 &221256879
 Transform:
   m_ObjectHideFlags: 0

@@ -9,6 +9,7 @@ using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayNetwork
@@ -22,6 +23,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
         private readonly IInventoryManager _inventoryManager;
         private readonly IInventoryActionManager _inventoryActionManager;
         private readonly INetworkDeathService _networkDeathService;
+        private readonly INetworkOfferingService _networkOfferingService;
         private readonly IWorldEnemySpawner _worldEnemySpawner;
 
         private bool _configured;
@@ -30,7 +32,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             INetworkInventoryService networkInventoryService, IAudioManager audioManager,
             INoiseManager noiseManager, IInventoryManager inventoryManager,
             IInventoryActionManager inventoryActionManager, INetworkDeathService networkDeathService, 
-            IWorldEnemySpawner worldEnemySpawner)
+            INetworkOfferingService networkOfferingService, IWorldEnemySpawner worldEnemySpawner)
         {
             _networkSoundService = networkSoundService;
             _networkInventoryService = networkInventoryService;
@@ -39,6 +41,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             _inventoryManager = inventoryManager;
             _inventoryActionManager = inventoryActionManager;
             _networkDeathService = networkDeathService;
+            _networkOfferingService = networkOfferingService;
             _worldEnemySpawner = worldEnemySpawner;
         }
         
@@ -55,6 +58,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
             
             _networkDeathService.Configure(offline);
             _worldEnemySpawner.PlayerKilled += OnPlayerKilled;
+            
+            _networkOfferingService.Configure(offline);
+            _inventoryManager.OfferingsChanged += OnOfferingsChanged;
         }
 
         public void Release()
@@ -70,7 +76,27 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayN
 
             _worldEnemySpawner.PlayerKilled -= OnPlayerKilled;
             _networkDeathService.Configure(false);
+
+            _inventoryManager.OfferingsChanged -= OnOfferingsChanged;
+            _networkOfferingService.Configure(false);
         }
+        
+#region Oferendas
+
+        private void OnOfferingsChanged(int connectionId, PlayerOfferings offerings)
+        {
+            var itemIds = new List<int>(offerings.Counts.Count);
+            var counts = new List<int>(offerings.Counts.Count);
+        
+            foreach (var pair in offerings.Counts)
+            {
+                itemIds.Add(pair.Key);
+                counts.Add(pair.Value);
+            }
+        
+            _networkOfferingService.SendOfferings(connectionId, itemIds.ToArray(), counts.ToArray());
+        }
+#endregion Oferendas
 
 #region Morte
         private void OnPlayerKilled(IEnemyController enemy, Transform player)

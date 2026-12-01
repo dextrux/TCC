@@ -20,6 +20,7 @@ public class NetworkInstaller : MonoInstaller
         Container.Bind<INetworkSoundService>().To<EOSMirrorSoundService>().AsSingle().NonLazy();
         Container.Bind<INetworkInventoryService>().To<EOSMirrorInventoryService>().AsSingle().NonLazy();
         Container.Bind<INetworkDeathService>().To<EOSMirrorDeathService>().AsSingle().NonLazy();
+        Container.Bind<INetworkOfferingService>().To<EOSMirrorOfferingService>().AsSingle().NonLazy();
 
         //qualquer coisa apagar z
         Container.Bind<INetworkQuickTimeEventService>().To<EOSMirrorQuickTimeEventService>().AsSingle().NonLazy();

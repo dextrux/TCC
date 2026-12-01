@@ -1,6 +1,8 @@
+using System;
 using CoreDomain.Scripts.Services.Logger.Base;
 using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
+using CoreDomain.Scripts.Services.UpdateService;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -10,30 +12,33 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
     /// <summary>
     /// Colocar no prefab do player. So o jogador local (ou o offline) manda input.
     /// </summary>
-    public class InventorySelectionInput : MonoBehaviour
+    public class InventorySelectionInput : MonoBehaviour, IUpdatable
     {
         [SerializeField] private PlayerHandView playerHandView;
         [SerializeField] private int hotKeyCount = 3;
         [SerializeField] private KeyCode useKey = KeyCode.E;
 
+        private IUpdateSubscriptionService _updateSubscriptionService;
         private INetworkInventoryService _networkInventoryService;
         
         [Inject]
-        public void Construct(INetworkInventoryService networkInventoryService)
-            => _networkInventoryService = networkInventoryService;
+        public void Construct(INetworkInventoryService networkInventoryService, IUpdateSubscriptionService updateSubscriptionService)
+        {
+            _updateSubscriptionService = updateSubscriptionService;
+            _networkInventoryService = networkInventoryService;
+        }
 
         private void Start()
         {
-            // if (_networkInventoryService != null) return;
-            //
-            //
-            // LogService.LogError(
-            //     $"[InventorySelectionInput] nao injetado | objeto={name} | " +
-            //     $"server={Mirror.NetworkServer.active} client={Mirror.NetworkClient.active} " +
-            //     $"local={(playerHandView != null && playerHandView.isLocalPlayer)} netId={(playerHandView != null ? playerHandView.netId : 0)}");
+            Setup();
         }
 
-        private void Update()
+        public void Setup()
+        {
+            _updateSubscriptionService.RegisterUpdatable(this);
+        }
+        
+        public void ManagedUpdate()
         {
             if (playerHandView == null)
                 return;
@@ -45,13 +50,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
             {
                 return;
             }
-
-            Debug.Log(
-                $"[INVENTORY INPUT] Player={playerHandView.name} | " +
-                $"Local={playerHandView.isLocalPlayer} | " +
-                $"NetId={playerHandView.netId} | " +
-                $"Connected={NetworkClient.isConnected}"
-            );
 
             if (Input.GetKeyDown(useKey))
             {
@@ -84,7 +82,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
                 _networkInventoryService.RequestScroll(1);
             }
         }
-        
-        
+
+        private void OnDestroy()
+        {
+            _updateSubscriptionService?.UnregisterUpdatable(this);
+        }
     }
 }

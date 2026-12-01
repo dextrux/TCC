@@ -25,7 +25,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         [SerializeField] private float maxHeightAboveEyes = 0.5f;
 
         [Header("Raio de morte")]
-        [Tooltip("Raio curto ao redor do corpo do inimigo. Quem entra nele dispara o evento de morte, em qualquer direcao (sem cone). 0 desliga")]
         public float killRadius = 1.2f;
         [Tooltip("Exige que nao haja parede entre o inimigo e o alvo")]
         [SerializeField] private bool killRequiresLineOfSight = true;

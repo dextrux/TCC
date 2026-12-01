@@ -15,6 +15,7 @@ public class EOSMirrorNetworkManager : NetworkManager
     private INetworkInventoryService _networkInventoryService;
     private INetworkQuickTimeEventService _networkQuickTimeEventService;
     private INetworkDeathService _networkDeathService;
+    private INetworkOfferingService _networkOfferingService;
     private LazyInject<EOSMirrorLobbyService> _lobbyService;
 
     private bool _serverGameplayReady;
@@ -32,12 +33,13 @@ public class EOSMirrorNetworkManager : NetworkManager
     }
 
     [Inject]
-    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, INetworkDeathService deathService, LazyInject<EOSMirrorLobbyService> lobbyService)
+    public void Construct(INetworkSoundService networkSoundService, INetworkInventoryService networkInventoryService, INetworkQuickTimeEventService networkQuickTimeEventService, INetworkDeathService deathService, INetworkOfferingService offeringService, LazyInject<EOSMirrorLobbyService> lobbyService)
     {
         _networkSoundService = networkSoundService;
         _networkInventoryService = networkInventoryService;
         _networkQuickTimeEventService = networkQuickTimeEventService;
         _networkDeathService  = deathService;
+        _networkOfferingService = offeringService;
         _lobbyService = lobbyService;
     }
 
@@ -53,6 +55,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkSoundService?.SetUp();
         _networkInventoryService?.SetUp();
         _networkDeathService?.SetUp();
+        _networkOfferingService?.SetUp();
 
         LogService.Log("Mirror server started.");
         Debug.Log($"[NETCODE][SERVER] SERVIDOR MIRROR INICIADO | active={NetworkServer.active} | transport={transport?.GetType().Name} | frame={Time.frameCount}");
@@ -67,7 +70,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkSoundService?.StopServer();
         _networkInventoryService?.StopServer();
         _networkDeathService?.StopServer();
-
+        _networkOfferingService?.StopServer();
         _networkQuickTimeEventService?.StopServer();
 
         base.OnStopServer();
@@ -117,6 +120,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkInventoryService?.SetUp();
         _networkDeathService?.SetUp();
         _networkQuickTimeEventService?.SetUp();
+        _networkOfferingService?.SetUp();
     }
 
     public override void OnStopClient()
@@ -133,6 +137,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkInventoryService?.StopClient();
         _networkDeathService?.StopClient();
         _networkQuickTimeEventService?.StopClient();
+        _networkOfferingService?.StopClient();
 
         _lobbyService?.Value.HandleMirrorDisconnected();
 
@@ -189,6 +194,8 @@ public class EOSMirrorNetworkManager : NetworkManager
         _networkSoundService?.SetUp();
         _networkInventoryService?.SetUp();
         _networkDeathService?.SetUp();
+        _networkQuickTimeEventService?.SetUp();
+        _networkOfferingService?.SetUp();
         _lobbyService?.Value.HandleMirrorConnected();
 
         // Trata o caso em que a mensagem de inicio chegou
