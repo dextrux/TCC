@@ -7,9 +7,18 @@ public class LobbyView : MonoBehaviour
 {
     [Header("Panels")]
     [SerializeField] private GameObject _mainMenuPanel;
+    [SerializeField] private GameObject _playMenuPanel;
     [SerializeField] private GameObject _lobbyPanel;
+    [SerializeField] private GameObject _ConfigPanel;
+    [SerializeField] private GameObject _helpPanel;
+    [SerializeField] private GameObject _creditPanel;
 
     [Header("Existing Buttons")]
+    [SerializeField] private Button _playButton;
+    [SerializeField] private Button _configButton;
+    [SerializeField] private Button _helpButton;
+    [SerializeField] private Button _creditButton;
+    [SerializeField] private Button _exitButton;
     [SerializeField] private Button _zooButton;
     [SerializeField] private Button _GYMClientButton;
     [SerializeField] private Button _GYMServerButton;
@@ -45,13 +54,13 @@ public class LobbyView : MonoBehaviour
 
     private bool UseLocalKcp => _useLocalKcpToggle != null && _useLocalKcpToggle.isOn;
 
-    private void Awake()
+    public void SetUp(Action onZooClick, Action onGYMHostClick, Action<string> onGYMClientClick,
+    Action onStartGameClick, Action onLeaveLobbyClick, Action onKcpHostClick,
+    Action<string> onKcpClientClick, Action onPLayClick, Action onConfigClick, Action onHelpClick,
+    Action onCreditClick, Action onExitClick)
     {
         SetLobbyPanelVisible(false);
-    }
 
-    public void SetUp(Action onZooClick, Action onGYMHostClick, Action<string> onGYMClientClick, Action onStartGameClick, Action onLeaveLobbyClick, Action onKcpHostClick, Action<string> onKcpClientClick)
-    {
         _onZooClick = onZooClick;
         _onGYMHostClick = onGYMHostClick;
         _onGYMClientClick = onGYMClientClick;
@@ -63,22 +72,26 @@ public class LobbyView : MonoBehaviour
         _zooButton.onClick.AddListener(OnZooClick);
         _GYMServerButton.onClick.AddListener(OnGYMServerClick);
         _GYMClientButton.onClick.AddListener(OnGYMClientClick);
+        _startGameButton.onClick.AddListener(OnStartGameClick);
+        _leaveLobbyButton.onClick.AddListener(OnLeaveLobbyClick);
+        _copyLobbyCodeButton.onClick.AddListener(OnCopyLobbyCodeClick);
 
-        if (_startGameButton != null)
-        {
-            _startGameButton.onClick.AddListener(OnStartGameClick);
-        }
-
-        if (_leaveLobbyButton != null)
-        {
-            _leaveLobbyButton.onClick.AddListener(OnLeaveLobbyClick);
-        }
-
-        if (_copyLobbyCodeButton != null)
-        {
-            _copyLobbyCodeButton.onClick.AddListener(OnCopyLobbyCodeClick);
-        }
+        _playButton.onClick.AddListener(OnPlayClick);
+        _configButton.onClick.AddListener(OnConfigClick);
+        _helpButton.onClick.AddListener(OnHelpClick);
+        _creditButton.onClick.AddListener(OnCreditClick);
+        _exitButton.onClick.AddListener(OnExitClick);
     }
+
+    private void OnPlayClick() { }
+
+    private void OnConfigClick() { }
+
+    private void OnHelpClick() { }
+
+    private void OnCreditClick() { }
+
+    private void OnExitClick() { }
 
     public void Refresh(bool isBusy, bool isConnected, bool isHost, int connectedPlayers, int maxPlayers, string lobbyCode, string status, bool isLocalSession)
     {
@@ -158,48 +171,8 @@ public class LobbyView : MonoBehaviour
     {
         _showLobbyPanel = visible;
 
-        if (_mainMenuPanel != null)
-        {
-            _mainMenuPanel.SetActive(!visible);
-        }
-
-        if (_lobbyPanel != null)
-        {
+            _playMenuPanel.SetActive(!visible);
             _lobbyPanel.SetActive(visible);
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (_zooButton != null)
-        {
-            _zooButton.onClick.RemoveListener(OnZooClick);
-        }
-
-        if (_GYMServerButton != null)
-        {
-            _GYMServerButton.onClick.RemoveListener(OnGYMServerClick);
-        }
-
-        if (_GYMClientButton != null)
-        {
-            _GYMClientButton.onClick.RemoveListener(OnGYMClientClick);
-        }
-
-        if (_startGameButton != null)
-        {
-            _startGameButton.onClick.RemoveListener(OnStartGameClick);
-        }
-
-        if (_leaveLobbyButton != null)
-        {
-            _leaveLobbyButton.onClick.RemoveListener(OnLeaveLobbyClick);
-        }
-
-        if (_copyLobbyCodeButton != null)
-        {
-            _copyLobbyCodeButton.onClick.RemoveListener(OnCopyLobbyCodeClick);
-        }
     }
 
     private void OnZooClick()
