@@ -21,13 +21,24 @@ public class LobbyController : ILobbyController
 
         _lobbyView = GameObject.Instantiate(lobbyView, viewParent);
 
-        _lobbyView.SetUp(LoadZooScene, CreateLobby, JoinLobby, StartGame, LeaveLobby, CreateLocalHost, JoinLocalHost);
+        _lobbyView.SetUp(LoadZooScene, CreateLobby, JoinLobby, StartGame, LeaveLobby, CreateLocalHost, JoinLocalHost, OnPlayClick, OnConfigClick, OnHelpClick, OnCreditClick, OnExitClick);
 
         _networkLobbyService.LobbyChanged += RefreshLobbyView;
         _networkLobbyService.GameStarted += HandleGameStarted;
 
         RefreshLobbyView();
     }
+
+    private void OnPlayClick() { }
+
+    private void OnConfigClick() { }
+
+    private void OnHelpClick() { }
+
+    private void OnCreditClick() { }
+
+    private void OnExitClick() { }
+
 
     private void LoadZooScene()
     {
