@@ -1,7 +1,8 @@
+
+using System;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
-using UnityEngine.Events;
 
 public enum QTEType
 {
@@ -39,55 +40,40 @@ public class QuickTimeEvent : NetworkBehaviour
 
     private KeyCode[] sequence;
 
-    [SerializeField] private bool serverQTEActive;
-    [SerializeField] private bool localQTEActive;
+    private bool serverQTEActive;
+    private bool localQTEActive;
     private bool inputSent;
 
     private float localDeadline;
+    private string currentAreaId;
+    public bool IsQTEActive => localQTEActive;
+    public event Action<string> QteSucceeded;
+    public event Action<string> QteSucceededOnClients;
+    public void StartQTE(string areaId)
+    {
+        if (!isClient || string.IsNullOrEmpty(areaId))
+            return;
 
-    /// <summary>
-    ///  Area (QteTrigger) que iniciou o QTE em andamento. Vazio = iniciado sem area (tecla F)
-    /// </summary>
-    private string activeAreaId;
-    
-    public event System.Action<string> QteSucceeded;
-    
-    public event System.Action<string> QteSucceededOnClients;
+        CmdStartQTE(areaId);
+    }
 
     private void Update()
     {
-        // Controle do tempo no servidor.
         if (isServer && serverQTEActive)
             CheckTimeouts();
 
-        // Entrada do jogador no cliente.
-        if (!isClient)
+        if (!isClient || !localQTEActive)
             return;
 
-        if (!localQTEActive)
-        {
-            if (Input.GetKeyDown(KeyCode.F))
-                CmdStartQTE(string.Empty);
-
-            return;
-        }
+        // CANCELA O QTE COM A TECLA E AQUI.<<<<
 
         UpdateLocalInput();
     }
 
-    public void StartQTE()
-    {
-        CmdStartQTE(string.Empty);
-    }
-
-    // Chamado pelo QteTrigger da area: o servidor guarda quem iniciou para avisar a area certa no fim
-    public void StartQTE(string areaId)
-    {
-        CmdStartQTE(areaId ?? string.Empty);
-    }
-
     [Command(requiresAuthority = false)]
-    private void CmdStartQTE(string areaId, NetworkConnectionToClient sender = null)
+    private void CmdStartQTE(
+        string areaId,
+        NetworkConnectionToClient sender = null)
     {
         if (sender == null || sender.identity == null)
             return;
@@ -95,12 +81,17 @@ public class QuickTimeEvent : NetworkBehaviour
         if (serverQTEActive)
             return;
 
+        if (string.IsNullOrEmpty(areaId))
+            return;
+
         if (sequenceLength <= 0 || timePerKey <= 0f)
             return;
 
         participants.Clear();
 
-        // Seleciona os participantes.
+        currentAreaId = areaId;
+
+        
         if (qteMode == QTEType.Individual)
         {
             AddParticipant(sender);
@@ -118,28 +109,29 @@ public class QuickTimeEvent : NetworkBehaviour
         if (participants.Count == 0)
             return;
 
-        // O servidor gera a sequência.
+        
         sequence = new KeyCode[sequenceLength];
 
         for (int i = 0; i < sequenceLength; i++)
         {
             sequence[i] = possibleKeys[
-                Random.Range(0, possibleKeys.Length)
+                UnityEngine.Random.Range(0, possibleKeys.Length)
             ];
         }
 
-        activeAreaId = areaId;
         serverQTEActive = true;
 
-        // Envia a primeira tecla para cada participante.
         foreach (PlayerProgress progress in participants.Values)
         {
             progress.CurrentStep = 0;
             progress.Completed = false;
+
             SendNextKey(progress);
         }
 
-        Debug.Log("QTE iniciado: " + qteMode);
+        Debug.Log(
+            $"[QTE] Iniciado | Modo: {qteMode} | Área: {currentAreaId}"
+        );
     }
 
     [Server]
@@ -232,7 +224,7 @@ public class QuickTimeEvent : NetworkBehaviour
 
         if (Time.time > progress.Deadline)
         {
-            FinishServerQTE(false);
+            HandlePlayerFailure(progress);
             return;
         }
 
@@ -240,25 +232,59 @@ public class QuickTimeEvent : NetworkBehaviour
 
         if ((KeyCode)pressedKey != expectedKey)
         {
-            FinishServerQTE(false);
+            HandlePlayerFailure(progress);
             return;
         }
 
         progress.CurrentStep++;
 
-        // Este jogador terminou a sequência.
+        
         if (progress.CurrentStep >= sequenceLength)
         {
             progress.Completed = true;
 
             TargetShowWaiting(progress.Connection);
 
+            if (qteMode == QTEType.Individual)
+            {
+                FinishServerQTE(true);
+                return;
+            }
+
             CheckWorldSuccess();
             return;
         }
 
-        // Envia a próxima tecla somente para este jogador.
         SendNextKey(progress);
+    }
+
+    [Server]
+    private void HandlePlayerFailure(PlayerProgress progress)
+    {
+        if (!serverQTEActive)
+            return;
+
+        if (qteMode == QTEType.World)
+        {
+            FinishServerQTE(false);
+            return;
+        }
+
+        
+        if (progress.Connection != null &&
+            progress.Connection.identity != null)
+        {
+            TargetShowResult(
+                progress.Connection,
+                "FALHOU!",
+                false,
+                currentAreaId
+            );
+        }
+
+        Debug.Log("[QTE] Jogador falhou no modo Individual.");
+
+        StopServerQTE();
     }
 
     [TargetRpc]
@@ -285,14 +311,24 @@ public class QuickTimeEvent : NetworkBehaviour
     [Server]
     private void CheckTimeouts()
     {
+        PlayerProgress failedPlayer = null;
+
         foreach (PlayerProgress progress in participants.Values)
         {
-            if (!progress.Completed && Time.time > progress.Deadline)
+            if (progress.Completed)
+                continue;
+
+            if (progress.Connection == null ||
+                progress.Connection.identity == null ||
+                Time.time > progress.Deadline)
             {
-                FinishServerQTE(false);
-                return;
+                failedPlayer = progress;
+                break;
             }
         }
+
+        if (failedPlayer != null)
+            HandlePlayerFailure(failedPlayer);
     }
 
     [Server]
@@ -301,49 +337,62 @@ public class QuickTimeEvent : NetworkBehaviour
         if (!serverQTEActive)
             return;
 
-        serverQTEActive = false;
-
         string result = success ? "SUCESSO!" : "FALHOU!";
 
+        
         foreach (PlayerProgress progress in participants.Values)
         {
-            if (progress.Connection != null)
-            {
-                TargetShowResult(progress.Connection, result);
-            }
+            if (progress.Connection == null ||
+                progress.Connection.identity == null)
+                continue;
+
+            TargetShowResult(
+                progress.Connection,
+                result,
+                success,
+                currentAreaId
+            );
         }
 
-        Debug.Log("Resultado do QTE: " + result);
+        
+        if (success)
+            RpcNotifyQteSucceededOnClients(currentAreaId);
+
+        Debug.Log("[QTE] Resultado: " + result);
+
+        StopServerQTE();
+    }
+
+    [Server]
+    private void StopServerQTE()
+    {
+        serverQTEActive = false;
 
         participants.Clear();
         sequence = null;
-
-        // Avisa a area que iniciou este QTE (so no sucesso)
-        string finishedAreaId = activeAreaId;
-        activeAreaId = null;
-
-        if (success && !string.IsNullOrEmpty(finishedAreaId))
-        {
-            QteSucceeded?.Invoke(finishedAreaId);
-            RpcQteSucceeded(finishedAreaId);
-        }
-    }
-
-    [ClientRpc]
-    private void RpcQteSucceeded(string areaId)
-    {
-        QteSucceededOnClients?.Invoke(areaId);
+        currentAreaId = null;
     }
 
     [TargetRpc]
     private void TargetShowResult(
         NetworkConnectionToClient target,
-        string message)
+        string message,
+        bool success,
+        string areaId)
     {
         localQTEActive = false;
         inputSent = false;
 
         if (qteUI != null)
             qteUI.ShowResult(message);
+
+        if (success)
+            QteSucceeded?.Invoke(areaId);
+    }
+
+    [ClientRpc]
+    private void RpcNotifyQteSucceededOnClients(string areaId)
+    {
+        QteSucceededOnClients?.Invoke(areaId);
     }
 }
