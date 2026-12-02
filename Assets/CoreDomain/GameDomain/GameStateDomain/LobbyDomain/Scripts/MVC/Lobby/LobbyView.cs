@@ -6,10 +6,19 @@ using UnityEngine.UI;
 public class LobbyView : MonoBehaviour
 {
     [Header("Panels")]
-    [SerializeField] private GameObject _mainMenuPanel;
-    [SerializeField] private GameObject _lobbyPanel;
+    [field: SerializeField] public GameObject MainMenuPanel { get; private set; }
+    [field: SerializeField] public GameObject PlayMenuPanel { get; private set; }
+    [field: SerializeField] public GameObject LobbyPanel { get; private set; }
+    [field: SerializeField] public GameObject ConfigPanel { get; private set; }
+    [field: SerializeField] public GameObject HelpPanel { get; private set; }
+    [field: SerializeField] public GameObject CreditPanel {  get; private set; }
 
     [Header("Existing Buttons")]
+    [SerializeField] private Button _playButton;
+    [SerializeField] private Button _configButton;
+    [SerializeField] private Button _helpButton;
+    [SerializeField] private Button _creditButton;
+    [SerializeField] private Button _exitButton;
     [SerializeField] private Button _zooButton;
     [SerializeField] private Button _GYMClientButton;
     [SerializeField] private Button _GYMServerButton;
@@ -30,6 +39,11 @@ public class LobbyView : MonoBehaviour
     [SerializeField] private TMP_Text _lobbyCodeText;
     [SerializeField] private TMP_Text _playersText;
 
+    private Action _onPlayClick;
+    private Action _onConfigClick;
+    private Action _onHelpClick;
+    private Action _onCreditClick;
+    private Action _onExitClick;
     private Action _onZooClick;
     private Action _onGYMHostClick;
     private Action<string> _onGYMClientClick;
@@ -45,12 +59,10 @@ public class LobbyView : MonoBehaviour
 
     private bool UseLocalKcp => _useLocalKcpToggle != null && _useLocalKcpToggle.isOn;
 
-    private void Awake()
-    {
-        SetLobbyPanelVisible(false);
-    }
-
-    public void SetUp(Action onZooClick, Action onGYMHostClick, Action<string> onGYMClientClick, Action onStartGameClick, Action onLeaveLobbyClick, Action onKcpHostClick, Action<string> onKcpClientClick)
+    public void SetUp(Action onZooClick, Action onGYMHostClick, Action<string> onGYMClientClick,
+    Action onStartGameClick, Action onLeaveLobbyClick, Action onKcpHostClick,
+    Action<string> onKcpClientClick, Action onPLayClick, Action onConfigClick, Action onHelpClick,
+    Action onCreditClick, Action onExitClick)
     {
         _onZooClick = onZooClick;
         _onGYMHostClick = onGYMHostClick;
@@ -59,25 +71,44 @@ public class LobbyView : MonoBehaviour
         _onLeaveLobbyClick = onLeaveLobbyClick;
         _onKcpHostClick = onKcpHostClick;
         _onKcpClientClick = onKcpClientClick;
+        _onPlayClick = onPLayClick;
+        _onConfigClick = onConfigClick;
+        _onHelpClick = onHelpClick;
+        _onCreditClick = onCreditClick;
+        _onExitClick = onExitClick;
 
         _zooButton.onClick.AddListener(OnZooClick);
         _GYMServerButton.onClick.AddListener(OnGYMServerClick);
         _GYMClientButton.onClick.AddListener(OnGYMClientClick);
+        _startGameButton.onClick.AddListener(OnStartGameClick);
+        _leaveLobbyButton.onClick.AddListener(OnLeaveLobbyClick);
+        _copyLobbyCodeButton.onClick.AddListener(OnCopyLobbyCodeClick);
 
-        if (_startGameButton != null)
-        {
-            _startGameButton.onClick.AddListener(OnStartGameClick);
-        }
+        _playButton.onClick.AddListener(OnPlayClick);
+        _configButton.onClick.AddListener(OnConfigClick);
+        _helpButton.onClick.AddListener(OnHelpClick);
+        _creditButton.onClick.AddListener(OnCreditClick);
+        _exitButton.onClick.AddListener(OnExitClick);
+    }
 
-        if (_leaveLobbyButton != null)
-        {
-            _leaveLobbyButton.onClick.AddListener(OnLeaveLobbyClick);
-        }
+    private void OnPlayClick() {
+        _onPlayClick.Invoke();
+    }
 
-        if (_copyLobbyCodeButton != null)
-        {
-            _copyLobbyCodeButton.onClick.AddListener(OnCopyLobbyCodeClick);
-        }
+    private void OnConfigClick() {
+        _onConfigClick.Invoke();
+    }
+
+    private void OnHelpClick() {
+        _onHelpClick.Invoke();
+    }
+
+    private void OnCreditClick() {
+        _onCreditClick.Invoke();
+    }
+
+    private void OnExitClick() {
+        _onExitClick.Invoke();
     }
 
     public void Refresh(bool isBusy, bool isConnected, bool isHost, int connectedPlayers, int maxPlayers, string lobbyCode, string status, bool isLocalSession)
@@ -154,52 +185,12 @@ public class LobbyView : MonoBehaviour
         }
     }
 
-    private void SetLobbyPanelVisible(bool visible)
+    public void SetLobbyPanelVisible(bool visible)
     {
         _showLobbyPanel = visible;
 
-        if (_mainMenuPanel != null)
-        {
-            _mainMenuPanel.SetActive(!visible);
-        }
-
-        if (_lobbyPanel != null)
-        {
-            _lobbyPanel.SetActive(visible);
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (_zooButton != null)
-        {
-            _zooButton.onClick.RemoveListener(OnZooClick);
-        }
-
-        if (_GYMServerButton != null)
-        {
-            _GYMServerButton.onClick.RemoveListener(OnGYMServerClick);
-        }
-
-        if (_GYMClientButton != null)
-        {
-            _GYMClientButton.onClick.RemoveListener(OnGYMClientClick);
-        }
-
-        if (_startGameButton != null)
-        {
-            _startGameButton.onClick.RemoveListener(OnStartGameClick);
-        }
-
-        if (_leaveLobbyButton != null)
-        {
-            _leaveLobbyButton.onClick.RemoveListener(OnLeaveLobbyClick);
-        }
-
-        if (_copyLobbyCodeButton != null)
-        {
-            _copyLobbyCodeButton.onClick.RemoveListener(OnCopyLobbyCodeClick);
-        }
+            PlayMenuPanel.SetActive(!visible);
+            LobbyPanel.SetActive(visible);
     }
 
     private void OnZooClick()
