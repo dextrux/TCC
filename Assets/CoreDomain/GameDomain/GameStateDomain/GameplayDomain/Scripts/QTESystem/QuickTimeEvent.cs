@@ -46,10 +46,9 @@ public class QuickTimeEvent : NetworkBehaviour
 
     private float localDeadline;
     private string currentAreaId;
-
+    public bool IsQTEActive => localQTEActive;
     public event Action<string> QteSucceeded;
     public event Action<string> QteSucceededOnClients;
-
     public void StartQTE(string areaId)
     {
         if (!isClient || string.IsNullOrEmpty(areaId))
@@ -65,6 +64,8 @@ public class QuickTimeEvent : NetworkBehaviour
 
         if (!isClient || !localQTEActive)
             return;
+
+        // CANCELA O QTE COM A TECLA E AQUI.<<<<
 
         UpdateLocalInput();
     }
@@ -90,6 +91,7 @@ public class QuickTimeEvent : NetworkBehaviour
 
         currentAreaId = areaId;
 
+        
         if (qteMode == QTEType.Individual)
         {
             AddParticipant(sender);
@@ -107,6 +109,7 @@ public class QuickTimeEvent : NetworkBehaviour
         if (participants.Count == 0)
             return;
 
+        
         sequence = new KeyCode[sequenceLength];
 
         for (int i = 0; i < sequenceLength; i++)
@@ -235,6 +238,7 @@ public class QuickTimeEvent : NetworkBehaviour
 
         progress.CurrentStep++;
 
+        
         if (progress.CurrentStep >= sequenceLength)
         {
             progress.Completed = true;
@@ -266,6 +270,7 @@ public class QuickTimeEvent : NetworkBehaviour
             return;
         }
 
+        
         if (progress.Connection != null &&
             progress.Connection.identity != null)
         {
@@ -334,6 +339,7 @@ public class QuickTimeEvent : NetworkBehaviour
 
         string result = success ? "SUCESSO!" : "FALHOU!";
 
+        
         foreach (PlayerProgress progress in participants.Values)
         {
             if (progress.Connection == null ||
@@ -348,6 +354,7 @@ public class QuickTimeEvent : NetworkBehaviour
             );
         }
 
+        
         if (success)
             RpcNotifyQteSucceededOnClients(currentAreaId);
 
