@@ -696,6 +696,7 @@ MonoBehaviour:
   _itemCatalogSo: {fileID: 11400000, guid: 3b00ee8bcba109543a09131abe9a0ffa, type: 2}
   _offeringUiMapping: {fileID: 11400000, guid: 81cda97c4db73ed46a16cc9e81a2b29d, type: 2}
   _inGameUIView: {fileID: 1034495633}
+  _sanitySettings: {fileID: 11400000, guid: 7f1afc1238642b64e85d7efffd5ea9a2, type: 2}
 --- !u!4 &221256879
 Transform:
   m_ObjectHideFlags: 0
