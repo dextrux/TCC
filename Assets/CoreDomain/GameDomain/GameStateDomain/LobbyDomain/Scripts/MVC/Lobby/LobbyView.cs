@@ -6,12 +6,12 @@ using UnityEngine.UI;
 public class LobbyView : MonoBehaviour
 {
     [Header("Panels")]
-    [SerializeField] private GameObject _mainMenuPanel;
-    [SerializeField] private GameObject _playMenuPanel;
-    [SerializeField] private GameObject _lobbyPanel;
-    [SerializeField] private GameObject _ConfigPanel;
-    [SerializeField] private GameObject _helpPanel;
-    [SerializeField] private GameObject _creditPanel;
+    [field: SerializeField] public GameObject MainMenuPanel { get; private set; }
+    [field: SerializeField] public GameObject PlayMenuPanel { get; private set; }
+    [field: SerializeField] public GameObject LobbyPanel { get; private set; }
+    [field: SerializeField] public GameObject ConfigPanel { get; private set; }
+    [field: SerializeField] public GameObject HelpPanel { get; private set; }
+    [field: SerializeField] public GameObject CreditPanel {  get; private set; }
 
     [Header("Existing Buttons")]
     [SerializeField] private Button _playButton;
@@ -39,6 +39,11 @@ public class LobbyView : MonoBehaviour
     [SerializeField] private TMP_Text _lobbyCodeText;
     [SerializeField] private TMP_Text _playersText;
 
+    private Action _onPlayClick;
+    private Action _onConfigClick;
+    private Action _onHelpClick;
+    private Action _onCreditClick;
+    private Action _onExitClick;
     private Action _onZooClick;
     private Action _onGYMHostClick;
     private Action<string> _onGYMClientClick;
@@ -59,8 +64,6 @@ public class LobbyView : MonoBehaviour
     Action<string> onKcpClientClick, Action onPLayClick, Action onConfigClick, Action onHelpClick,
     Action onCreditClick, Action onExitClick)
     {
-        SetLobbyPanelVisible(false);
-
         _onZooClick = onZooClick;
         _onGYMHostClick = onGYMHostClick;
         _onGYMClientClick = onGYMClientClick;
@@ -68,6 +71,11 @@ public class LobbyView : MonoBehaviour
         _onLeaveLobbyClick = onLeaveLobbyClick;
         _onKcpHostClick = onKcpHostClick;
         _onKcpClientClick = onKcpClientClick;
+        _onPlayClick = onPLayClick;
+        _onConfigClick = onConfigClick;
+        _onHelpClick = onHelpClick;
+        _onCreditClick = onCreditClick;
+        _onExitClick = onExitClick;
 
         _zooButton.onClick.AddListener(OnZooClick);
         _GYMServerButton.onClick.AddListener(OnGYMServerClick);
@@ -83,15 +91,25 @@ public class LobbyView : MonoBehaviour
         _exitButton.onClick.AddListener(OnExitClick);
     }
 
-    private void OnPlayClick() { }
+    private void OnPlayClick() {
+        _onPlayClick.Invoke();
+    }
 
-    private void OnConfigClick() { }
+    private void OnConfigClick() {
+        _onConfigClick.Invoke();
+    }
 
-    private void OnHelpClick() { }
+    private void OnHelpClick() {
+        _onHelpClick.Invoke();
+    }
 
-    private void OnCreditClick() { }
+    private void OnCreditClick() {
+        _onCreditClick.Invoke();
+    }
 
-    private void OnExitClick() { }
+    private void OnExitClick() {
+        _onExitClick.Invoke();
+    }
 
     public void Refresh(bool isBusy, bool isConnected, bool isHost, int connectedPlayers, int maxPlayers, string lobbyCode, string status, bool isLocalSession)
     {
@@ -167,12 +185,12 @@ public class LobbyView : MonoBehaviour
         }
     }
 
-    private void SetLobbyPanelVisible(bool visible)
+    public void SetLobbyPanelVisible(bool visible)
     {
         _showLobbyPanel = visible;
 
-            _playMenuPanel.SetActive(!visible);
-            _lobbyPanel.SetActive(visible);
+            PlayMenuPanel.SetActive(!visible);
+            LobbyPanel.SetActive(visible);
     }
 
     private void OnZooClick()
