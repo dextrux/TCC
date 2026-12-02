@@ -794,6 +794,8 @@ MonoBehaviour:
     m_Bits: 256
   eyes: {fileID: 2364459619320916984}
   maxHeightAboveEyes: 0.5
+  killRadius: 4.5
+  killRequiresLineOfSight: 1
   canSeePlayer: 0
 --- !u!114 &8058398813190696053
 MonoBehaviour:

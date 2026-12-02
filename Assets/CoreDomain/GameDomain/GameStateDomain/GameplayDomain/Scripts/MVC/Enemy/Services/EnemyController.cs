@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject;
@@ -59,7 +60,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
                 // "Mais proximo" = menor caminho pela NavMesh ate o ruido
                 listener.SetResponseCostProvider(_view.GetPathDistance);
                 listener.NoiseHeard += OnNoiseHeard;
-                listener.Construct(_noiseManager);
+                listener.ConstructEnemy(_noiseManager);
             }
 
             _updateSubscriptionService.RegisterFixedUpdatable(this);
@@ -131,10 +132,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             // Quem saiu do raio (ou foi destruido) pode "entrar" de novo depois
             _inKillRange.RemoveWhere(target => target == null || !_closeTargets.Contains(target));
 
-            foreach (var target in _closeTargets)
+            foreach (var target in _closeTargets.Where(target => _inKillRange.Add(target)))
             {
-                if (!_inKillRange.Add(target)) continue;
-
                 LogService.Log($"[EnemyController] {_configuration.EnemyName} pegou {target.name}.");
                 PlayerKilled?.Invoke(target);
             }

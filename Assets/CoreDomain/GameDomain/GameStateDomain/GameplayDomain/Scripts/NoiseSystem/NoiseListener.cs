@@ -2,11 +2,13 @@
 using System;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
+using CoreDomain.Scripts.Services.UpdateService;
 using UnityEngine;
+using Zenject;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem
 {
-    public class NoiseListener : MonoBehaviour, ICompetingNoiseListener
+    public class NoiseListener : MonoBehaviour, ICompetingNoiseListener, IFixedUpdatable
     {
 #region Settings Variables
         [Header("Noise Settings")]
@@ -43,13 +45,26 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 #endregion INoiseListener Implementation
 
 #region Variables
+        private IUpdateSubscriptionService _updateSubscriptionService;
         private INoiseManager _noiseManager;
         private Vector3? _lastPosition;
         private float _lastPerceivedIntensity;
         private float _alertTimer;
 #endregion Variables
 
-        public void Construct(INoiseManager noiseManager)
+
+        [Inject]
+        public void Construct(IUpdateSubscriptionService updateSubscriptionService)
+        {
+            _updateSubscriptionService = updateSubscriptionService;
+        }
+
+        private void Start()
+        {
+            _updateSubscriptionService.RegisterFixedUpdatable(this);
+        }
+
+        public void ConstructEnemy(INoiseManager noiseManager)
         {
             if (_noiseManager != null && _noiseManager != noiseManager)
             {
@@ -65,6 +80,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 
         public void Release()
         {
+            _updateSubscriptionService.UnregisterFixedUpdatable(this);
             if (_noiseManager == null) return;
             
             _noiseManager.UnregisterListener(this);
@@ -73,11 +89,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 
         private void OnEnable()
         {
+            _updateSubscriptionService.RegisterFixedUpdatable(this);
             _noiseManager?.RegisterListener(this);
         }
 
         private void OnDisable()
         {
+            _updateSubscriptionService.UnregisterFixedUpdatable(this);
             _noiseManager?.UnregisterListener(this);
         }
 
@@ -85,9 +103,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
         {
             Release();
         }
-
-        //Trocar o metodo do Update para o novo
-        private void Update()
+        
+        public void ManagedFixedUpdate()
         {
             if (_alertTimer > 0f)
             {

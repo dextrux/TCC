@@ -14,7 +14,7 @@ public class LevelScenarioView : MonoBehaviour
         {
             if (noiseListener != null)
             {
-                noiseListener.Construct(noiseManager);
+                noiseListener.ConstructEnemy(noiseManager);
             }
         }
     }

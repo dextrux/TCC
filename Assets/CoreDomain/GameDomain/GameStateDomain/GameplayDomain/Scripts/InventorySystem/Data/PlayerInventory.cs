@@ -15,6 +15,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         public int Capacity => _slots.Length;
         public IReadOnlyList<ItemStack> Slots => _slots;
         
+        // Oferendas NAO ocupam slot: so uma contagem por tipo
+        public PlayerOfferings Offerings { get; } = new();
+
         public int SelectedIndex { get; private set; }
         public ItemStack SelectedStack => _slots[SelectedIndex];
 
@@ -70,30 +73,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         public void RemoveItem(int itemId, int amount = 1)
         {
             TryRemove(itemId, amount);
-        }
-
-        /// <summary>
-        /// Retira um item aleatorio entre os que passam no filtro, em quantidade aleatoria
-        /// (de 1 ate o total que o jogador possui daquele item)
-        /// </summary>
-        public bool TryTakeRandom(Func<int, bool> filter, out ItemStack taken)
-        {
-            taken = default;
-
-            var candidates = new List<int>();
-            foreach (var slot in _slots)
-                if (!slot.IsEmpty() && filter(slot.ItemId) && !candidates.Contains(slot.ItemId))
-                    candidates.Add(slot.ItemId);
-
-            if (candidates.Count == 0) return false;
-
-            var itemId = candidates[UnityEngine.Random.Range(0, candidates.Count)];
-            var amount = UnityEngine.Random.Range(1, GetTotal(itemId) + 1);
-
-            if (!TryRemove(itemId, amount)) return false;
-
-            taken = new ItemStack(itemId, amount);
-            return true;
         }
 
         private bool CanAdd(int itemId, int amount, int maxStacks)
@@ -170,15 +149,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
             
             OnInventoryChanged?.Invoke();
             return true;
-        }
-        
-        public void Restore(IReadOnlyList<ItemStack> slots, int selectedIndex)
-        {
-            for (var i = 0; i < _slots.Length; i++)
-                _slots[i] = i < slots.Count ? slots[i] : default;
-
-            SelectedIndex = Mathf.Clamp(selectedIndex, 0, _slots.Length - 1);
-            OnInventoryChanged?.Invoke();
         }
     }
 }
