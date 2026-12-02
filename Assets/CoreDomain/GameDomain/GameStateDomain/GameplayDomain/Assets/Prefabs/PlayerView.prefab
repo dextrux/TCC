@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 3315157932683346663}
   - component: {fileID: -7143939957202922420}
   - component: {fileID: -6933468644823857674}
+  - component: {fileID: 4365406644597559139}
   m_Layer: 9
   m_Name: PlayerView
   m_TagString: Untagged
@@ -317,6 +318,22 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
+--- !u!114 &4365406644597559139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948410552570829733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d080e784aaeac6b4b8fb785217aff229, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::SanityPlayerView
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
 --- !u!1 &1281289477717358962
 GameObject:
   m_ObjectHideFlags: 0

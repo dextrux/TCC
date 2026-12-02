@@ -1,3 +1,4 @@
+
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayNetwork;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiators;
@@ -17,11 +18,15 @@ using Zenject;
 
 public class GameplayInstaller : MonoInstaller
 {
+    [Header("Configurações")]
     [SerializeField] private NoiseDecaySettings noiseDecaySettings;
     [SerializeField] private InventoryConfigurationSo _inventoryConfiguration;
     [SerializeField] private ItemCatalogSo _itemCatalogSo;
     [SerializeField] private OfferingUiMappingSo _offeringUiMapping;
     [SerializeField] private InGameUIView _inGameUIView;
+
+    [Header("Sanidade")]
+    [SerializeField] private SanitySettings _sanitySettings;
 
     public override void InstallBindings()
     {
@@ -31,21 +36,35 @@ public class GameplayInstaller : MonoInstaller
 
     private void BindServices()
     {
-        Container.BindInterfacesTo<LevelCancellationTokenService>().AsSingle().NonLazy();
-        Container.Bind<IGamePlayInitiator>().To<GamePlayInitiator>().AsSingle().NonLazy();
-        Container.Bind<NoiseDecaySettings>().FromInstance(noiseDecaySettings).AsSingle();
-        Container.Bind<INoiseManager>().To<NoiseManager>().AsSingle();
-        
+        Container.BindInterfacesTo<LevelCancellationTokenService>()
+            .AsSingle().NonLazy();
+
+        Container.Bind<IGamePlayInitiator>()
+            .To<GamePlayInitiator>().AsSingle().NonLazy();
+
+        Container.Bind<NoiseDecaySettings>()
+            .FromInstance(noiseDecaySettings).AsSingle();
+
+        Container.Bind<INoiseManager>()
+            .To<NoiseManager>().AsSingle();
+
         Container.BindInstance(_inventoryConfiguration).AsSingle();
         Container.BindInstance(_itemCatalogSo).AsSingle();
         Container.BindInstance(_offeringUiMapping).AsSingle();
         Container.Bind<IInventoryManager>().To<InventoryManager>().AsSingle();
         Container.Bind<ObjectFactory>().AsSingle();
         Container.Bind<EnemyFactory>().AsSingle();
-        
-        Container.Bind<IGameplayNetworkBridge>().To<GameplayNetworkBridge>().AsSingle();
+
+        Container.Bind<IGameplayNetworkBridge>()
+            .To<GameplayNetworkBridge>().AsSingle();
+
+        // Sistema de sanidade
+        Container.Bind<SanitySettings>()
+            .FromInstance(_sanitySettings).AsSingle();
+
+        Container.Bind<SanityControllerFactory>()
+            .AsSingle();
     }
-    
 
     private void BindControllers()
     {
