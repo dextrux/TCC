@@ -89,7 +89,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 
         private void OnEnable()
         {
-            _updateSubscriptionService.RegisterFixedUpdatable(this);
+            //_updateSubscriptionService.RegisterFixedUpdatable(this);
             _noiseManager?.RegisterListener(this);
         }
 
