@@ -20,45 +20,81 @@ public class QuickTimeEventUI : MonoBehaviour
     {
         if (qtePanel != null)
             qtePanel.SetActive(false);
+
+        if (timerSlider != null)
+            timerSlider.gameObject.SetActive(false);
+    }
+
+    public void ShowInteractionPrompt()
+    {
+        StopHideCoroutine();
+
+        if (qtePanel != null)
+            qtePanel.SetActive(true);
+
+        if (qteText != null)
+            qteText.text = "PRESSIONE F PARA INTERAGIR";
+
+        if (timerSlider != null)
+            timerSlider.gameObject.SetActive(false);
+    }
+
+    public void HideInteractionPrompt()
+    {
+        if (qtePanel != null)
+            qtePanel.SetActive(false);
     }
 
     public void ShowLetter(string letter)
     {
         StopHideCoroutine();
 
-        qtePanel.SetActive(true);
-        qteText.text = letter;
+        if (qtePanel != null)
+            qtePanel.SetActive(true);
 
+        if (qteText != null)
+            qteText.text = letter;
+
+    
         if (timerSlider != null)
+        {
+            timerSlider.gameObject.SetActive(true);
             timerSlider.value = 1f;
+        }
     }
 
     public void UpdateTimer(float normalizedTime)
     {
         if (timerSlider != null)
-        {
             timerSlider.value = Mathf.Clamp01(normalizedTime);
-        }
     }
 
     public void ShowWaiting()
     {
-        qtePanel.SetActive(true);
-        qteText.text = "AGUARDANDO OUTRO JOGADOR...";
+        StopHideCoroutine();
+
+        if (qtePanel != null)
+            qtePanel.SetActive(true);
+
+        if (qteText != null)
+            qteText.text = "AGUARDANDO OUTRO JOGADOR...";
 
         if (timerSlider != null)
-            timerSlider.value = 0f;
+            timerSlider.gameObject.SetActive(false);
     }
 
     public void ShowResult(string message)
     {
         StopHideCoroutine();
 
-        qtePanel.SetActive(true);
-        qteText.text = message;
+        if (qtePanel != null)
+            qtePanel.SetActive(true);
+
+        if (qteText != null)
+            qteText.text = message;
 
         if (timerSlider != null)
-            timerSlider.value = 0f;
+            timerSlider.gameObject.SetActive(false);
 
         hideCoroutine = StartCoroutine(HideAfterDelay());
     }
@@ -67,7 +103,9 @@ public class QuickTimeEventUI : MonoBehaviour
     {
         yield return new WaitForSeconds(resultDisplayTime);
 
-        qtePanel.SetActive(false);
+        if (qtePanel != null)
+            qtePanel.SetActive(false);
+
         hideCoroutine = null;
     }
 
@@ -83,6 +121,8 @@ public class QuickTimeEventUI : MonoBehaviour
     public void HideQTE()
     {
         StopHideCoroutine();
-        qtePanel.SetActive(false);
+
+        if (qtePanel != null)
+            qtePanel.SetActive(false);
     }
 }
