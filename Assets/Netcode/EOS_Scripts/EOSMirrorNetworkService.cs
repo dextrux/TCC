@@ -12,6 +12,7 @@ public class EOSMirrorNetworkService : INetworkService
     private readonly EOSMirrorNetworkManager _networkManager;
     private readonly Transport _defaultTransport;
     private readonly kcp2k.KcpTransport _kcpTransport;
+    private readonly LatencySimulation _latencySimulation;
 
     public string LocalProductUserId
     {
@@ -37,6 +38,36 @@ public class EOSMirrorNetworkService : INetworkService
         _networkManager = networkManager;
         _defaultTransport = networkManager.transport;
         _kcpTransport = networkManager.GetComponent<kcp2k.KcpTransport>();
+
+        _latencySimulation = CreateLatencySimulation();
+
+        Debug.Log("[NETCODE][SIMULATOR] LatencySimulation criado e preparado.");
+    }
+
+    private LatencySimulation CreateLatencySimulation()
+    {
+        if (_defaultTransport == null)
+        {
+            throw new InvalidOperationException("Default Mirror Transport is null.");
+        }
+
+        GameObject simulatorObject = new GameObject("MirrorLatencySimulation");
+
+        simulatorObject.SetActive(false);
+        simulatorObject.transform.SetParent(_networkManager.transform, false);
+
+        LatencySimulation simulator = simulatorObject.AddComponent<LatencySimulation>();
+
+        simulator.wrap = _defaultTransport;
+        simulator.latency = 0f;
+        simulator.jitter = 0f;
+        simulator.jitterSpeed = 1f;
+        simulator.unreliableLoss = 0f;
+        simulator.unreliableScramble = 0f;
+
+        simulatorObject.SetActive(true);
+
+        return simulator;
     }
 
     public async Awaitable WaitUntilInitialized(CancellationTokenSource cancellationTokenSource)
@@ -162,10 +193,20 @@ public class EOSMirrorNetworkService : INetworkService
             throw new InvalidOperationException("Cannot change transport while a Mirror session is active.");
         }
 
-        _networkManager.transport = selectedTransport;
-        Transport.active = selectedTransport;
+        _latencySimulation.wrap = selectedTransport;
+
+        _networkManager.transport = _latencySimulation;
+        Transport.active = _latencySimulation;
 
         LogService.Log("Selected Mirror Transport: " + selectedTransport.GetType().Name);
+
+        Debug.Log(
+            $"[NETCODE][SIMULATOR] ATIVO | transport={selectedTransport.GetType().Name}" +
+            $" | latency={_latencySimulation.latency}ms" +
+            $" | jitter={_latencySimulation.jitter}s" +
+            $" | loss={_latencySimulation.unreliableLoss}%" +
+            $" | scramble={_latencySimulation.unreliableScramble}%"
+        );
     }
 
     public void Disconnect()
