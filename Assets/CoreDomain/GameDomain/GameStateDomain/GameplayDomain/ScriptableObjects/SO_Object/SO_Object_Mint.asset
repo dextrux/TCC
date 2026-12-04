@@ -21,7 +21,7 @@ MonoBehaviour:
   throwHeight: 1.6
   canBeActivated: 0
   deactivatesOnImpact: 0
-  activateAction: 
+  activateAction: getObject
   deactivateAction: 
   requiredItemToActivate: {fileID: 0}
   requiredHeldItem: {fileID: 0}

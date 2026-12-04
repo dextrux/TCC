@@ -105,6 +105,8 @@ GameObject:
   - component: {fileID: -6772320830339755201}
   - component: {fileID: 1242232976876601523}
   - component: {fileID: 8259157828774770581}
+  - component: {fileID: 8293367209792134557}
+  - component: {fileID: -3996388174682989345}
   m_Layer: 0
   m_Name: Torch
   m_TagString: Untagged
@@ -249,6 +251,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameplayAssembly::TorchSystem
   torchLight: {fileID: 286098252783561555}
   flame: {fileID: 3346086599274368667}
+--- !u!114 &8293367209792134557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761637131549221298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79ddfc5223d43948ac0cf4c0204675c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.SoundEmitter
+  maxLoudness: 15
+  serverOnly: 0
+--- !u!114 &-3996388174682989345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4761637131549221298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c1333c2659245f1ad4a3f1a216c83b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.InteractableSoundEmitter
+  sounds:
+  - actionName: active
+    sound:
+      id: 4
+      loudness: 6
+  - actionName: deactive
+    sound:
+      id: 4
+      loudness: 6
 --- !u!1 &8917425187931549837
 GameObject:
   m_ObjectHideFlags: 0

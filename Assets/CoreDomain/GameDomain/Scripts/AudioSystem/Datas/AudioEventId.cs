@@ -7,6 +7,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
         DoorOpen,
         DoorClose,
         Torch,
+        InteractWithObject,
         Test
     }
 }

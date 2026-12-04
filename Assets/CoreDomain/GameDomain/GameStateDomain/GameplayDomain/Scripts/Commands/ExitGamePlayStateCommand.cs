@@ -1,6 +1,6 @@
 using CoreDomain.Scripts.Services.AudioService;
 using CoreDomain.Scripts.Services.CommandFactory;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands.EntryPoint
 {

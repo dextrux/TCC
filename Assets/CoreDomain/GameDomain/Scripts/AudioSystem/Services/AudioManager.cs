@@ -58,6 +58,19 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
             PlayAtPosition(audioEvent, audioSignal.Position, audioSignal.VolumeMultiplier);
         }
 
+        public bool TryGetNetworkSettings(AudioEventId id, out float maxLoudness, out bool allowedFromClient)
+        {
+            maxLoudness = 0f;
+            allowedFromClient = false;
+
+            var audioEvent = _registry.GetById(id);
+            if (audioEvent == null) return false;
+
+            maxLoudness = audioEvent.MaxLoudness;
+            allowedFromClient = audioEvent.AllowedFromClient;
+            return true;
+        }
+
         public void SetCategoryVolume(AudioCategory category, float volume)
         {
             var param = GetMixerParam(category);

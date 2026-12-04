@@ -21,11 +21,11 @@ MonoBehaviour:
   throwHeight: 1.6
   canBeActivated: 0
   deactivatesOnImpact: 0
-  activateAction: 
+  activateAction: getObject
   deactivateAction: 
   requiredItemToActivate: {fileID: 0}
   requiredHeldItem: {fileID: 0}
   blockedAction: 
   prefab: {fileID: 2370869168113534745, guid: b1931422fb2970d47b2515138d97e34e, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 814496385, guid: 6b12b1755cfb2cb489fda24dbe5fcf58, type: 3}
   heldPrefab: {fileID: 851460086002158032, guid: b1931422fb2970d47b2515138d97e34e, type: 3}

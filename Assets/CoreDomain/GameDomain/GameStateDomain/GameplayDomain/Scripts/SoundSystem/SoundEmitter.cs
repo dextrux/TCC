@@ -2,7 +2,7 @@
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Datas;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Interfaces;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 using UnityEngine;
 using Zenject;
 
@@ -16,7 +16,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSyst
     {
         [Tooltip("Valor de loudness que corresponde a volume 100% no audio. Valores acima disso satura em 1.")]
         [SerializeField] private float maxLoudness = 15f;
-        [Tooltip("Ative para sons de objetos cuja emissao deve ser decidida pelo servidor.")]
+        public bool ServerOnly { set => serverOnly = value; }
         [SerializeField] private bool serverOnly;
 
         private INetworkSoundService _networkSoundService;
@@ -37,6 +37,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSyst
         // Toca audio e gera ruido
         public void EmitSound(AudioEventId audioId, float loudness)
         {
+            Debug.Log("Trying emit sound");
             if (_networkSoundService == null)
             {
                 Debug.LogError("[SoundEmitter] INetworkSoundService was not injected.");
@@ -62,10 +63,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSyst
 
             if (serverOnly)
             {
+                Debug.Log("[SoundEmitter] Emitting sound to server.");
                 _networkSoundService.EmitServerSound((int)audioId, loudness, transform.position, gameObject);
                 return;
             }
-
+                    
+            Debug.Log("[SoundEmitter] Emitting sound");
             _networkSoundService.RequestSound((int)audioId, loudness, transform.position);
         }
 

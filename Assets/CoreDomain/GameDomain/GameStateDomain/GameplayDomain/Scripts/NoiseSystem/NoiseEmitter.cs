@@ -1,7 +1,7 @@
 
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Datas;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 using UnityEngine;
 using Zenject;
 

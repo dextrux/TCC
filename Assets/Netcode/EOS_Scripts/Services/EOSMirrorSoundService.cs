@@ -1,7 +1,6 @@
-
 using System;
 using System.Collections.Generic;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
 using UnityEngine;
 
@@ -11,6 +10,7 @@ public class EOSMirrorSoundService : INetworkSoundService
 
     private Action<int, Vector3, float> _playAudio;
     private Action<Vector3, float, GameObject> _reportNoise;
+    private SoundSettingsProvider _settingsProvider;
 
     private bool _offline;
     private bool _serverHandlerRegistered;
@@ -19,11 +19,16 @@ public class EOSMirrorSoundService : INetworkSoundService
     private const double MinimumSoundInterval = 0.08d;
     private const float MaxAudioLoudness = 15f;
 
-    public void Configure(bool offline, Action<int, Vector3, float> playAudio, Action<Vector3, float, GameObject> reportNoise)
+    // Id 0 (None) eh "so ruido": nao tem AudioEvent, entao as regras dele ficam aqui
+    private const float NoiseOnlyMaxLoudness = 15f;
+
+    public void Configure(bool offline, Action<int, Vector3, float> playAudio, Action<Vector3, float, GameObject> reportNoise,
+        SoundSettingsProvider settingsProvider)
     {
         _offline = offline;
         _playAudio = playAudio;
         _reportNoise = reportNoise;
+        _settingsProvider = settingsProvider;
     }
 
     public void SetUp()
@@ -65,13 +70,13 @@ public class EOSMirrorSoundService : INetworkSoundService
     {
         if (!TryGetSoundSettings(soundId, out float maxLoudness, out bool clientAllowed))
         {
-            Debug.LogWarning("[EOSMirrorSoundService] Unknown sound ID.");
+            Debug.LogWarning($"[EOSMirrorSoundService] Unknown sound ID {soundId}.");
             return;
         }
 
         if (!IsValidLoudness(loudness, maxLoudness))
         {
-            Debug.LogWarning("[EOSMirrorSoundService] Invalid loudness.");
+            Debug.LogWarning($"[EOSMirrorSoundService] Invalid loudness {loudness} for sound {soundId} (max {maxLoudness}).");
             return;
         }
 
@@ -83,7 +88,7 @@ public class EOSMirrorSoundService : INetworkSoundService
 
         if (!clientAllowed)
         {
-            Debug.LogWarning("[EOSMirrorSoundService] This sound is server-only.");
+            Debug.LogWarning($"[EOSMirrorSoundService] Sound {soundId} is server-only.");
             return;
         }
 
@@ -104,13 +109,13 @@ public class EOSMirrorSoundService : INetworkSoundService
     {
         if (!TryGetSoundSettings(soundId, out float maxLoudness, out _))
         {
-            Debug.LogWarning("[EOSMirrorSoundService] Unknown sound ID.");
+            Debug.LogWarning($"[EOSMirrorSoundService] Unknown sound ID {soundId}.");
             return;
         }
 
         if (!IsValidLoudness(loudness, maxLoudness))
         {
-            Debug.LogWarning("[EOSMirrorSoundService] Invalid loudness.");
+            Debug.LogWarning($"[EOSMirrorSoundService] Invalid loudness {loudness} for sound {soundId} (max {maxLoudness}).");
             return;
         }
 
@@ -248,64 +253,24 @@ public class EOSMirrorSoundService : INetworkSoundService
         return !float.IsNaN(loudness) && !float.IsInfinity(loudness) && loudness >= 0f && loudness <= maxLoudness;
     }
 
+    // As regras de cada som vem do AudioEvent (maxLoudness e allowedFromClient): um som novo nao exige editar este metodo.
     private bool TryGetSoundSettings(int soundId, out float maxLoudness, out bool clientAllowed)
     {
+        // None: so ruido (passos, impactos...). Qualquer jogador pode pedir.
+        if (soundId == 0)
+        {
+            maxLoudness = NoiseOnlyMaxLoudness;
+            clientAllowed = true;
+            return true;
+        }
+
+        if (_settingsProvider != null && _settingsProvider(soundId, out maxLoudness, out clientAllowed))
+        {
+            return true;
+        }
+
         maxLoudness = 0f;
         clientAllowed = false;
-
-        // IDs correspondentes ao AudioEventId da branch DevMergeTeste.
-        switch (soundId)
-        {
-            case 0:
-            {
-                // None: somente ruido.
-                maxLoudness = 20f;
-                clientAllowed = true;
-                return true;
-            }
-
-            case 1:
-            {
-                // Footstep.
-                maxLoudness = 12f;
-                clientAllowed = true;
-                return true;
-            }
-
-            case 2:
-            {
-                // DoorOpen.
-                maxLoudness = 20f;
-                return true;
-            }
-
-            case 3:
-            {
-                // DoorClose.
-                maxLoudness = 20f;
-                return true;
-            }
-
-            case 4:
-            {
-                // Torch.
-                maxLoudness = 3f;
-                clientAllowed = true;
-                return true;
-            }
-
-            case 5:
-            {
-                // Test.
-                maxLoudness = 10f;
-                clientAllowed = true;
-                return true;
-            }
-
-            default:
-            {
-                return false;
-            }
-        }
+        return false;
     }
 }

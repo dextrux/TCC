@@ -1,4 +1,5 @@
 using System;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem;
 using Mirror;
 using UnityEngine;
 using IHeldItemActivatable = CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface.IHeldItemActivatable;
@@ -6,8 +7,8 @@ using IHeldItemActivatable = CoreDomain.GameDomain.GameStateDomain.GameplayDomai
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object
 {
     [RequireComponent(typeof(Rigidbody),
-        typeof(MeshCollider))]
-    [RequireComponent(typeof(Animator))]
+        typeof(MeshCollider),
+        typeof(SoundEmitter))]
     public class ObjectView : NetworkBehaviour
     {
         private const float SkinWidth = 0.1f;
@@ -33,11 +34,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         {
             _rigidbody = GetComponent<Rigidbody>();
             _meshCollider = GetComponent<MeshCollider>();
-            animator = GetComponent<Animator>();
             _rigidbody.isKinematic = true;
             _meshCollider.convex = true;
             
             _activatables = GetComponentsInChildren<IHeldItemActivatable>(true);
+            
+            if (TryGetComponent<SoundEmitter>(out var soundEmitter)) soundEmitter.ServerOnly = true;
         }
 
         public override void OnStartClient()
@@ -79,7 +81,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         
         public void SetOpen(bool open)
         {
-            if(!isServer) return;
+            if (!isServer || _isOpen == open) return;
+
             _isOpen = open;
             ApplyOpen(open);
         }

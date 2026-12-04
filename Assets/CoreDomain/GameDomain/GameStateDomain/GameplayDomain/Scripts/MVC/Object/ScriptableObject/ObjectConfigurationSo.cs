@@ -1,3 +1,4 @@
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem;
 using UnityEngine;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Object.ScriptableObject
@@ -25,6 +26,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         [SerializeField] private float throwHeight = 1.6f;
         
         [Header("Interaction Configuration")]
+        [SerializeField] private SoundEntry useSound; //APENAS PARA ITENS QUE FICAM NA MAO (HELDITENS)
         [SerializeField] private bool canBeActivated;
         [SerializeField] private bool deactivatesOnImpact;
         [SerializeField] private string activateAction;
@@ -51,6 +53,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         public float Gravity => gravity;
         public float ThrowForce => throwForce;
         public float ThrowHeight => throwHeight;
+        public SoundEntry UseSound => useSound;
         public bool CanBeActivated => canBeActivated;
         public bool DeactivatesOnImpact => deactivatesOnImpact;
         public string ActivateAction => activateAction;

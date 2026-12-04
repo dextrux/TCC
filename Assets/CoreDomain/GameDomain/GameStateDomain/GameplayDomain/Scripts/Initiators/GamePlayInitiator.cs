@@ -10,7 +10,6 @@ using CoreDomain.GameDomain.Scripts.States.GamePlayState;
 using CoreDomain.Scripts.CoreInitiator.Base;
 using CoreDomain.Scripts.Services.CommandFactory;
 using CoreDomain.Scripts.Services.InitiatorInvokerService;
-using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.SceneService;
 using CoreDomain.Scripts.Utils;
 using UnityEngine;

@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: -8877856721467114800}
   - component: {fileID: 3248138102211220963}
   - component: {fileID: 7293178175927086281}
+  - component: {fileID: 6791898857030760346}
+  - component: {fileID: 2186382123923752312}
   m_Layer: 0
   m_Name: Mudball
   m_TagString: Untagged
@@ -222,3 +224,34 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &6791898857030760346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687505681286824798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79ddfc5223d43948ac0cf4c0204675c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.SoundEmitter
+  maxLoudness: 15
+  serverOnly: 0
+--- !u!114 &2186382123923752312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687505681286824798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24e33b5f58b94fbe8b0a5207c9636ffb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.ObjectSoundEmitter
+  objectSound:
+    id: 0
+    loudness: 0
+  minImpactForce: 5
+  maxLoudnessOnImpact: 15

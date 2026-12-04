@@ -1,6 +1,5 @@
 using System;
 using CoreDomain.Scripts.Services.Logger.Base;
-using CoreDomain.Scripts.Services.NetworkService;
 using CoreDomain.Scripts.Services.NetworkServices;
 using CoreDomain.Scripts.Services.UpdateService;
 using Mirror;

@@ -36,7 +36,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
         public void ReportSignal(NoiseSignal noiseSignal)
         {
             _inGameUIController.UpdateNoiseUI((int)noiseSignal.Loudness);   
-            Debug.Log($"Sinal reportado do game object {noiseSignal.Source} na posicao {noiseSignal.Position}");
+            //Debug.Log($"Sinal reportado do game object {noiseSignal.Source} na posicao {noiseSignal.Position}");
             foreach (var noiseListener in _noiseListeners)
             {
                 var distance = Vector3.Distance(noiseListener.Transform.position, noiseSignal.Position);
@@ -44,7 +44,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
                 
                 if(distance > maxPossibleRange || maxPossibleRange <= 0)
                 {
-                    Debug.Log($"Distancia {distance} eh maior que o range maximo {maxPossibleRange}");
+                    //Debug.Log($"Distancia {distance} eh maior que o range maximo {maxPossibleRange}");
                     continue;
                 }
                 

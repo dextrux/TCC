@@ -1,7 +1,7 @@
 
 using System;
 
-namespace CoreDomain.Scripts.Services.NetworkService
+namespace CoreDomain.Scripts.Services.NetworkServices
 {
     public interface INetworkLobbyService
     {

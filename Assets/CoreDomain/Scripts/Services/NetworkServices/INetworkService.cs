@@ -1,8 +1,7 @@
-
 using System.Threading;
 using UnityEngine;
 
-namespace CoreDomain.Scripts.Services.NetworkService
+namespace CoreDomain.Scripts.Services.NetworkServices
 {
     public interface INetworkService
     {

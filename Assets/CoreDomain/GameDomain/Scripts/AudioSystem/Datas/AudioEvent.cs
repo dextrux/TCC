@@ -24,6 +24,12 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
         [SerializeField] private Vector2 pitchRange = new(0.95f, 1.05f);
         [SerializeField] private bool loop;
 
+        [Header("Rede (som e ruido)")]
+        [Tooltip("Volume (loudness) maximo que o servidor aceita para este som")]
+        [SerializeField] private float maxLoudness = 15f;
+        [Tooltip("Marcado: um jogador pode pedir este som pelo cliente (ex.: passos). Desmarcado: so o servidor emite")]
+        [SerializeField] private bool allowedFromClient;
+
         [Header("3D Settings")]
         [SerializeField] private bool is3D = true;
         [SerializeField] private float minDistance = 1f;
@@ -32,6 +38,8 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
         [Tooltip("X = Distancia | Y = Intensidade")]
         [SerializeField] private AnimationCurve rolloffCurve = AnimationCurve.Linear(0, 1, 1, 0);
 
+        public float MaxLoudness => maxLoudness;
+        public bool AllowedFromClient => allowedFromClient;
         public AudioCategory Category => category;
         public float Volume => volume;
         public float Spread => spread;

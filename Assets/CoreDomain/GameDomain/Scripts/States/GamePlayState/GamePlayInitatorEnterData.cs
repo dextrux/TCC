@@ -1,5 +1,5 @@
 using CoreDomain.Scripts.CoreInitiator.Base;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 
 namespace CoreDomain.GameDomain.Scripts.States.GamePlayState
 {

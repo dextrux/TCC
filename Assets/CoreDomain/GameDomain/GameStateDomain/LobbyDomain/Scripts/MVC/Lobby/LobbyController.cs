@@ -1,5 +1,5 @@
 using CoreDomain.GameDomain.Scripts.States.GamePlayState;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 using CoreDomain.Scripts.Services.StateMachineService;
 using UnityEngine;
 

@@ -104,6 +104,8 @@ GameObject:
   - component: {fileID: 6482838400986545384}
   - component: {fileID: 4522657125406597924}
   - component: {fileID: 7851357298874800535}
+  - component: {fileID: 6327633785006501031}
+  - component: {fileID: -2163096531914955882}
   m_Layer: 0
   m_Name: Sculpture
   m_TagString: Untagged
@@ -232,3 +234,34 @@ MonoBehaviour:
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
+--- !u!114 &6327633785006501031
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8047972448840069402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79ddfc5223d43948ac0cf4c0204675c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.SoundEmitter
+  maxLoudness: 15
+  serverOnly: 0
+--- !u!114 &-2163096531914955882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8047972448840069402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c1333c2659245f1ad4a3f1a216c83b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.InteractableSoundEmitter
+  sounds:
+  - actionName: getObject
+    sound:
+      id: 5
+      loudness: 3

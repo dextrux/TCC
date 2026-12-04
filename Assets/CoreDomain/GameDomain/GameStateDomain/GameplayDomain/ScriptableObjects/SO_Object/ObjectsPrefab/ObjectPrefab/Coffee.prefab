@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 741020752880360283}
   - component: {fileID: 8808021582239690895}
   - component: {fileID: 20987636208921077}
+  - component: {fileID: 1982224143922997379}
+  - component: {fileID: 3102019149770655614}
   m_Layer: 0
   m_Name: Coffee
   m_TagString: Untagged
@@ -142,6 +144,37 @@ MonoBehaviour:
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
+--- !u!114 &1982224143922997379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2535774835768199680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79ddfc5223d43948ac0cf4c0204675c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.SoundEmitter
+  maxLoudness: 15
+  serverOnly: 0
+--- !u!114 &3102019149770655614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2535774835768199680}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c1333c2659245f1ad4a3f1a216c83b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.InteractableSoundEmitter
+  sounds:
+  - actionName: getObject
+    sound:
+      id: 5
+      loudness: 3
 --- !u!1 &4704741874964415456
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using CoreDomain.Scripts.Services.NetworkService;
+using CoreDomain.Scripts.Services.NetworkServices;
 using Epic.OnlineServices;
 using Epic.OnlineServices.Lobby;
 using EpicTransport;

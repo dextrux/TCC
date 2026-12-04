@@ -19,6 +19,9 @@ MonoBehaviour:
   gravity: -9.81
   throwForce: 10
   throwHeight: 1.6
+  useSound:
+    id: 4
+    loudness: 5
   canBeActivated: 1
   deactivatesOnImpact: 0
   activateAction: 
@@ -27,5 +30,5 @@ MonoBehaviour:
   requiredHeldItem: {fileID: 0}
   blockedAction: 
   prefab: {fileID: 1242232976876601523, guid: c69d2675b997da94b9e63dacdf246aa1, type: 3}
-  icon: {fileID: 21300000, guid: 4b66f21097323d44ab40669b2fb9c53d, type: 3}
+  icon: {fileID: -1324145238, guid: 6b12b1755cfb2cb489fda24dbe5fcf58, type: 3}
   heldPrefab: {fileID: 4761637131549221298, guid: cade61b6a1d0a9348a799936bcdba86e, type: 3}
