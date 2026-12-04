@@ -1,9 +1,12 @@
+
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
-public class InGameUIView : MonoBehaviour, IInGameUIView {
+public class InGameUIView : MonoBehaviour, IInGameUIView
+{
+    [Header("HUD")]
     [SerializeField] private TextMeshProUGUI _sanityLevel;
     [SerializeField] private TextMeshProUGUI _noiseLevel;
     [SerializeField] private TextMeshProUGUI _offerCoffeQuantity;
@@ -14,7 +17,6 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
     [SerializeField] private Image _item1;
     [SerializeField] private Image _item2;
     [SerializeField] private Image _item3;
-
 
     [Header("QTE - Interface")]
     [SerializeField] private GameObject _qtePanel;
@@ -32,56 +34,85 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
             _qtePanel.SetActive(false);
 
         if (_qteTimerSlider != null)
+        {
+            _qteTimerSlider.minValue = 0f;
+            _qteTimerSlider.maxValue = 1f;
+            _qteTimerSlider.value = 1f;
             _qteTimerSlider.gameObject.SetActive(false);
+        }
     }
 
-    public void SetImageItem1(bool hasItem) {
+    public void SetImageItem1(bool hasItem)
+    {
         _item1.color = Color.black;
     }
 
-    public void SetImageItem2(bool hasItem) {
+    public void SetImageItem2(bool hasItem)
+    {
         _item2.color = Color.black;
     }
 
-    public void SetImageItem3(bool hasItem) {
+    public void SetImageItem3(bool hasItem)
+    {
         _item3.color = Color.black;
     }
 
-    public void UpdateCoffeText(int newQuantity) {
-        _offerCoffeQuantity.text = "Caf�: " + newQuantity.ToString("00");
+    public void UpdateCoffeText(int newQuantity)
+    {
+        _offerCoffeQuantity.text =
+            "Café: " + newQuantity.ToString("00");
     }
 
-    public void UpdateFishText(int newQuantity) {
-        _offerFishQuantity.text = "Peixe: " + newQuantity.ToString("00");
+    public void UpdateFishText(int newQuantity)
+    {
+        _offerFishQuantity.text =
+            "Peixe: " + newQuantity.ToString("00");
     }
 
-    public void UpdateGourdText(int newQuantity) {
-        _offerGourdQuantity.text = "Caba�a: " + newQuantity.ToString("00");
+    public void UpdateGourdText(int newQuantity)
+    {
+        _offerGourdQuantity.text =
+            "Cabaça: " + newQuantity.ToString("00");
     }
 
-    public void UpdateMintyText(int newQuantity) {
-        _offerMintQuantity.text = "Hortel�: " + newQuantity.ToString("00");
+    public void UpdateMintyText(int newQuantity)
+    {
+        _offerMintQuantity.text =
+            "Hortelã: " + newQuantity.ToString("00");
     }
 
-    public void UpdateNoiseText(int newQuantity) {
-        _noiseLevel.text = "N�vel de barulho: " + newQuantity.ToString("000");
+    public void UpdateNoiseText(int newQuantity)
+    {
+        _noiseLevel.text =
+            "Nível de barulho: " + newQuantity.ToString("000");
     }
 
-   public void UpdateSanityText(int newQuantity){
-        _sanityLevel.text = "Sanidade atual: " + newQuantity.ToString("000");
+    public void UpdateSanityText(int newQuantity)
+    {
+        _sanityLevel.text =
+            "Sanidade atual: " + newQuantity.ToString("000");
     }
 
-    //QTE z
+    // =========================================
+    // QTE - AVISO DE INTERAÇÃO
+    // =========================================
 
     public void ShowInteractionPrompt()
     {
         StopHideQteCoroutine();
 
-        if (_qtePanel != null)
-            _qtePanel.SetActive(true);
+        if (_qtePanel == null || _qteText == null)
+        {
+            Debug.LogError(
+                "[UI QTE] Qte Panel ou Qte Text não configurado!"
+            );
 
-        if (_qteText != null)
-            _qteText.text = "PRESSIONE F PARA INTERAGIR";
+            return;
+        }
+
+        _qtePanel.SetActive(true);
+
+        _qteText.text = "PRESSIONE F PARA INTERAGIR";
 
         if (_qteTimerSlider != null)
             _qteTimerSlider.gameObject.SetActive(false);
@@ -92,6 +123,55 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
         if (_qtePanel != null)
             _qtePanel.SetActive(false);
     }
+
+    // =========================================
+    // QTE - AGUARDANDO SEGUNDO JOGADOR
+    // =========================================
+
+    public void ShowWaiting()
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+        {
+            _qteText.text =
+                "ATIVIDADE PARA 2 JOGADORES\n" +
+                "AGUARDANDO OUTRO JOGADOR...";
+        }
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+    }
+
+    // =========================================
+    // QTE - DOIS JOGADORES PRESENTES
+    // =========================================
+
+    public void ShowReadyToStart()
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+        {
+            _qteText.text =
+                "OS DOIS JOGADORES ESTÃO PRESENTES!\n" +
+                "PRESSIONE F PARA INICIAR";
+        }
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+    }
+
+    // =========================================
+    // QTE - LETRAS E TEMPORIZADOR
+    // =========================================
+
     public void ShowLetter(string letter)
     {
         StopHideQteCoroutine();
@@ -112,24 +192,16 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
     public void UpdateTimer(float normalizedTime)
     {
         if (_qteTimerSlider != null)
-            _qteTimerSlider.value = Mathf.Clamp01(normalizedTime);
+        {
+            _qteTimerSlider.value =
+                Mathf.Clamp01(normalizedTime);
+        }
     }
 
-    // QTE - AGUARDANDO
+    // =========================================
+    // QTE - RESULTADO
+    // =========================================
 
-    public void ShowWaiting()
-    {
-        StopHideQteCoroutine();
-
-        if (_qtePanel != null)
-            _qtePanel.SetActive(true);
-
-        if (_qteText != null)
-            _qteText.text = "AGUARDANDO OUTRO JOGADOR...";
-
-        if (_qteTimerSlider != null)
-            _qteTimerSlider.gameObject.SetActive(false);
-    }
     public void ShowResult(string message)
     {
         StopHideQteCoroutine();
@@ -143,7 +215,8 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
         if (_qteTimerSlider != null)
             _qteTimerSlider.gameObject.SetActive(false);
 
-        _hideQteCoroutine = StartCoroutine(HideQteAfterDelay());
+        _hideQteCoroutine =
+            StartCoroutine(HideQteAfterDelay());
     }
 
     private IEnumerator HideQteAfterDelay()

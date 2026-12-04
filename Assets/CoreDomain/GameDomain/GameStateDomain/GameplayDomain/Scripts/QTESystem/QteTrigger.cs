@@ -1,5 +1,6 @@
-
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using Mirror;
@@ -11,9 +12,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [Header("Identificação")]
         [SerializeField, ReadOnly] private string areaId;
 
+        [Header("Referência do QTE desta área")]
+        [SerializeField] private QuickTimeEvent qteEvent;
+
         [Header("Configuração")]
         [SerializeField] private UnityEvent onSucess;
-        [SerializeField] private bool runOnAllClients;
         [SerializeField] private bool runOnlyOnce = true;
 
         [Header("Temporizador de tentativa")]
@@ -26,49 +29,155 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         private bool _playerInside;
         private bool _interactionRequested;
         private bool _waitingToRetry;
+        private bool _subscribed;
+        private bool _registeredInArea;
+
+        private readonly HashSet<Collider> _localPlayerColliders =
+            new HashSet<Collider>();
 
         private Coroutine retryCoroutine;
 
+        private void Awake()
+        {
+            ResolveEventReference();
+        }
+
         private void Start()
         {
-            _event = FindAnyObjectByType<QuickTimeEvent>();
-
-            if (_event == null)
-            {
-                Debug.LogWarning(
-                    "[QTE Trigger] QuickTimeEvent não encontrado na cena."
-                );
-
-                return;
-            }
-
-            if (runOnAllClients)
-                _event.QteSucceededOnClients += OnQteSucceeded;
-            else
-                _event.QteSucceeded += OnQteSucceeded;
-
-            _event.QteFinished += OnQteFinished;
+            TryFindQuickTimeEvent();
         }
 
         private void Update()
         {
-            if (_event == null || !_playerInside)
+            if (_event == null)
+            {
+                TryFindQuickTimeEvent();
+                return;
+            }
+
+            if (!_playerInside)
                 return;
 
-            if (runOnlyOnce && _completed)
+            if (runOnlyOnce && (_completed || _event.IsAreaCompleted))
                 return;
 
             if (_interactionRequested || _waitingToRetry)
                 return;
 
-            // O jogador precisa apertar F para iniciar o QTE.
             if (Input.GetKeyDown(KeyCode.F))
             {
-                _interactionRequested = true;
+                if (!_event.CanStartQTE)
+                    return;
 
+                _interactionRequested = true;
                 _event.HideInteractionPrompt();
                 _event.StartQTE(areaId);
             }
+        }
+
+        private QuickTimeEvent ResolveEventReference()
+        {
+            if (qteEvent != null)
+                return qteEvent;
+
+            QuickTimeEvent localEvent = GetComponent<QuickTimeEvent>();
+            if (localEvent != null)
+                return localEvent;
+
+            localEvent = GetComponentInChildren<QuickTimeEvent>();
+            if (localEvent != null)
+                return localEvent;
+
+            return FindAnyObjectByType<QuickTimeEvent>();
+        }
+
+        private void TryFindQuickTimeEvent()
+        {
+            if (_event != null)
+                return;
+
+            _event = ResolveEventReference();
+
+            if (_event == null)
+                return;
+
+            if (!_subscribed)
+            {
+                _event.QteSucceededOnClients += OnQteSucceededOnAllClients;
+                _event.QteFinished += OnQteFinished;
+                _event.AreaCompletedChanged += OnAreaCompletedChanged;
+                _subscribed = true;
+            }
+
+            if (_event.IsAreaCompleted)
+            {
+                InvokeSuccessOnce();
+            }
+
+            if (!_playerInside)
+                return;
+
+            if (_event.IsIndividualMode)
+                ShowPromptIfAllowed();
+            else
+                RegisterPlayerInArea();
+        }
+
+        private void OnAreaCompletedChanged(bool completed)
+        {
+            if (completed)
+            {
+                InvokeSuccessOnce();
+            }
+        }
+
+        private void InvokeSuccessOnce()
+        {
+            if (runOnlyOnce && _completed)
+                return;
+
+            _completed = true;
+            onSucess?.Invoke();
+        }
+
+        private void ShowPromptIfAllowed()
+        {
+            if (_event == null ||
+                _completed ||
+                _event.IsAreaCompleted ||
+                _interactionRequested ||
+                _waitingToRetry)
+                return;
+
+            if (!_event.IsIndividualMode && !_event.CanStartQTE)
+                return;
+
+            _event.ShowInteractionPrompt();
+        }
+
+        private void RegisterPlayerInArea()
+        {
+            if (_registeredInArea)
+                return;
+
+            if (_event == null ||
+                _event.IsIndividualMode ||
+                !_event.isClient)
+                return;
+
+            _event.RegisterPlayerInArea(areaId);
+            _registeredInArea = true;
+        }
+
+        private void UnregisterPlayerFromArea()
+        {
+            if (!_registeredInArea)
+                return;
+
+            if (_event != null && _event.isClient)
+                _event.UnregisterPlayerFromArea(areaId);
+
+            _registeredInArea = false;
         }
 
         private void OnTriggerEnter(Collider other)
@@ -79,26 +188,37 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (identity == null || !identity.isLocalPlayer)
                 return;
 
+            if (!_localPlayerColliders.Add(other))
+                return;
+
+            if (_localPlayerColliders.Count > 1)
+                return;
+
             _playerInside = true;
 
-            if (!_completed &&
-                !_interactionRequested &&
-                !_waitingToRetry &&
-                _event != null)
-            {
-                _event.ShowInteractionPrompt();
-            }
+            TryFindQuickTimeEvent();
+
+            if (_event == null)
+                return;
+
+            if (_event.IsIndividualMode)
+                ShowPromptIfAllowed();
+            else
+                RegisterPlayerInArea();
         }
 
         private void OnTriggerExit(Collider other)
         {
-            NetworkIdentity identity =
-                other.GetComponentInParent<NetworkIdentity>();
+            if (!_localPlayerColliders.Remove(other))
+                return;
 
-            if (identity == null || !identity.isLocalPlayer)
+            if (_localPlayerColliders.Count > 0)
                 return;
 
             _playerInside = false;
+            _interactionRequested = false;
+
+            UnregisterPlayerFromArea();
 
             if (_event != null)
                 _event.HideInteractionPrompt();
@@ -114,7 +234,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (success && runOnlyOnce)
                 _completed = true;
 
-          
             if (!success)
             {
                 _waitingToRetry = true;
@@ -123,77 +242,88 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                     StopCoroutine(retryCoroutine);
 
                 retryCoroutine = StartCoroutine(ShowPromptAfterFailure());
-
                 return;
             }
 
-            if (_playerInside && !_completed && _event != null)
-                _event.ShowInteractionPrompt();
+            if (_playerInside)
+                ShowPromptIfAllowed();
         }
 
         private IEnumerator ShowPromptAfterFailure()
         {
-            
             yield return new WaitForSeconds(resultDisplayTime);
-
-            
             yield return new WaitForSeconds(retryPromptDelay);
 
             _waitingToRetry = false;
             retryCoroutine = null;
 
-           
-            if (_playerInside && !_completed && _event != null)
-                _event.ShowInteractionPrompt();
+            if (_playerInside)
+                ShowPromptIfAllowed();
         }
 
-        private void OnQteSucceeded(string succeededAreaId)
+        private void OnQteSucceededOnAllClients(string succeededAreaId)
         {
-            if (string.IsNullOrEmpty(areaId))
+            if (string.IsNullOrEmpty(areaId) || succeededAreaId != areaId)
                 return;
 
-            if (succeededAreaId != areaId)
-                return;
+            InvokeSuccessOnce();
+        }
 
-            if (_completed)
-                return;
+        private void OnDisable()
+        {
+            UnregisterPlayerFromArea();
 
-            _completed = true;
+            _localPlayerColliders.Clear();
+            _playerInside = false;
+            _interactionRequested = false;
 
-            Debug.Log($"[QTE Trigger] Área concluída: {areaId}");
+            if (_event != null)
+                _event.HideInteractionPrompt();
 
-            onSucess?.Invoke();
+            if (retryCoroutine != null)
+            {
+                StopCoroutine(retryCoroutine);
+                retryCoroutine = null;
+            }
         }
 
         private void OnDestroy()
         {
-            if (retryCoroutine != null)
-                StopCoroutine(retryCoroutine);
-
-            if (_event == null)
+            if (_event == null || !_subscribed)
                 return;
 
-            _event.QteSucceeded -= OnQteSucceeded;
-            _event.QteSucceededOnClients -= OnQteSucceeded;
+            _event.QteSucceededOnClients -= OnQteSucceededOnAllClients;
             _event.QteFinished -= OnQteFinished;
+            _event.AreaCompletedChanged -= OnAreaCompletedChanged;
         }
 
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            if (!string.IsNullOrEmpty(areaId))
-                return;
+            if (string.IsNullOrEmpty(areaId))
+            {
+                areaId = Guid.NewGuid().ToString();
+                UnityEditor.EditorUtility.SetDirty(this);
+            }
 
-            areaId = System.Guid.NewGuid().ToString();
+            if (qteEvent == null)
+            {
+                QuickTimeEvent local = GetComponent<QuickTimeEvent>();
+                if (local == null)
+                    local = GetComponentInChildren<QuickTimeEvent>();
 
-            UnityEditor.EditorUtility.SetDirty(this);
+                if (local != null)
+                {
+                    qteEvent = local;
+                    UnityEditor.EditorUtility.SetDirty(this);
+                }
+            }
         }
 
         [ContextMenu("Regenerar Area Id")]
         private void RegenerateAreaId()
         {
-            areaId = System.Guid.NewGuid().ToString();
-
+            areaId = Guid.NewGuid().ToString();
             UnityEditor.EditorUtility.SetDirty(this);
         }
 #endif

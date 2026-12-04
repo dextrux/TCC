@@ -20,4 +20,5 @@ public interface IInGameUIView
     public void ShowWaiting();
     public void ShowResult(string message);
     public void HideQTE();
+    public void ShowReadyToStart();
 }

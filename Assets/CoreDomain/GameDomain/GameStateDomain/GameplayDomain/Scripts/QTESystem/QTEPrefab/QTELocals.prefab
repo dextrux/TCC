@@ -67,6 +67,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: 79f78a85-5886-4bb5-b20f-709cf50723ba
+  qteEvent: {fileID: 0}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -96,6 +97,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 1
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!1 &1359060178147874848
 GameObject:
   m_ObjectHideFlags: 0
@@ -170,6 +173,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: 79f78a85-5886-4bb5-b20f-709cf50723ba
+  qteEvent: {fileID: 6028872069950789095}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -187,6 +191,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 1
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!1 &1437906164781306241
 GameObject:
   m_ObjectHideFlags: 0
@@ -315,6 +321,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 9011956694246201475}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -332,6 +339,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &6450479028818699715
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -345,7 +354,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -368,9 +377,8 @@ MonoBehaviour:
   qteMode: 0
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
 --- !u!1 &2462773211708644949
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,6 +507,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 3466945969701557046}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -516,6 +525,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &2746892016597925639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -529,7 +540,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -552,9 +563,8 @@ MonoBehaviour:
   qteMode: 0
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
 --- !u!1 &3145828772744110654
 GameObject:
   m_ObjectHideFlags: 0
@@ -683,6 +693,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 5096488429460724718}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -700,6 +711,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &5053150653987322321
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -713,7 +726,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -736,9 +749,8 @@ MonoBehaviour:
   qteMode: 1
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
 --- !u!1 &5204883718071122847
 GameObject:
   m_ObjectHideFlags: 0
@@ -867,6 +879,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 6028872069950789095}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -884,6 +897,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &5926314933420832826
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -897,7 +912,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -920,9 +935,8 @@ MonoBehaviour:
   qteMode: 1
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
 --- !u!1 &5720445366503053458
 GameObject:
   m_ObjectHideFlags: 0
@@ -1051,6 +1065,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 1597435589530256540}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -1068,6 +1083,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &1602932391428415020
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1081,7 +1098,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -1104,9 +1121,8 @@ MonoBehaviour:
   qteMode: 0
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
 --- !u!1 &8222112700766638707
 GameObject:
   m_ObjectHideFlags: 0
@@ -1235,6 +1251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem.QteTrigger
   areaId: e29c83f6-c22c-44ee-944b-2f567c96dc7e
+  qteEvent: {fileID: 1206165315637798338}
   onSucess:
     m_PersistentCalls:
       m_Calls:
@@ -1252,6 +1269,8 @@ MonoBehaviour:
         m_CallState: 2
   runOnAllClients: 0
   runOnlyOnce: 1
+  resultDisplayTime: 2
+  retryPromptDelay: 1
 --- !u!114 &2539851801449927364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1265,7 +1284,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
   sceneId: 0
-  _assetId: 0
+  _assetId: 1766453245
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -1288,6 +1307,5 @@ MonoBehaviour:
   qteMode: 1
   sequenceLength: 5
   timePerKey: 1
-  qteUI: {fileID: 0}
-  serverQTEActive: 0
-  localQTEActive: 0
+  minimumRoadParticipants: 2
+  resultDisplayTime: 2.1
