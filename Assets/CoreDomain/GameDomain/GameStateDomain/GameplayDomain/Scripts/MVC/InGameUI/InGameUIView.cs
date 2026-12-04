@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class InGameUIView : MonoBehaviour, IInGameUIView {
     [SerializeField] private TextMeshProUGUI _sanityLevel;
@@ -13,6 +14,26 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
     [SerializeField] private Image _item1;
     [SerializeField] private Image _item2;
     [SerializeField] private Image _item3;
+
+
+    [Header("QTE - Interface")]
+    [SerializeField] private GameObject _qtePanel;
+    [SerializeField] private TMP_Text _qteText;
+    [SerializeField] private Slider _qteTimerSlider;
+
+    [Header("QTE - ConfiguraÃ§Ã£o")]
+    [SerializeField] private float _resultDisplayTime = 2f;
+
+    private Coroutine _hideQteCoroutine;
+
+    private void Awake()
+    {
+        if (_qtePanel != null)
+            _qtePanel.SetActive(false);
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+    }
 
     public void SetImageItem1(bool hasItem) {
         _item1.color = Color.black;
@@ -27,7 +48,7 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
     }
 
     public void UpdateCoffeText(int newQuantity) {
-        _offerCoffeQuantity.text = "Café: " + newQuantity.ToString("00");
+        _offerCoffeQuantity.text = "Cafï¿½: " + newQuantity.ToString("00");
     }
 
     public void UpdateFishText(int newQuantity) {
@@ -35,18 +56,120 @@ public class InGameUIView : MonoBehaviour, IInGameUIView {
     }
 
     public void UpdateGourdText(int newQuantity) {
-        _offerGourdQuantity.text = "Cabaça: " + newQuantity.ToString("00");
+        _offerGourdQuantity.text = "Cabaï¿½a: " + newQuantity.ToString("00");
     }
 
     public void UpdateMintyText(int newQuantity) {
-        _offerMintQuantity.text = "Hortelã: " + newQuantity.ToString("00");
+        _offerMintQuantity.text = "Hortelï¿½: " + newQuantity.ToString("00");
     }
 
     public void UpdateNoiseText(int newQuantity) {
-        _noiseLevel.text = "Nível de barulho: " + newQuantity.ToString("000");
+        _noiseLevel.text = "Nï¿½vel de barulho: " + newQuantity.ToString("000");
     }
 
-    public void UpdateSanityText(int newQuantity) {
-        _noiseLevel.text = "Sanidade atual: " + newQuantity.ToString("000");
+   public void UpdateSanityText(int newQuantity){
+        _sanityLevel.text = "Sanidade atual: " + newQuantity.ToString("000");
+    }
+
+    //QTE z
+
+    public void ShowInteractionPrompt()
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+            _qteText.text = "PRESSIONE F PARA INTERAGIR";
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+    }
+
+    public void HideInteractionPrompt()
+    {
+        if (_qtePanel != null)
+            _qtePanel.SetActive(false);
+    }
+    public void ShowLetter(string letter)
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+            _qteText.text = letter;
+
+        if (_qteTimerSlider != null)
+        {
+            _qteTimerSlider.gameObject.SetActive(true);
+            _qteTimerSlider.value = 1f;
+        }
+    }
+
+    public void UpdateTimer(float normalizedTime)
+    {
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.value = Mathf.Clamp01(normalizedTime);
+    }
+
+    // QTE - AGUARDANDO
+
+    public void ShowWaiting()
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+            _qteText.text = "AGUARDANDO OUTRO JOGADOR...";
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+    }
+    public void ShowResult(string message)
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(true);
+
+        if (_qteText != null)
+            _qteText.text = message;
+
+        if (_qteTimerSlider != null)
+            _qteTimerSlider.gameObject.SetActive(false);
+
+        _hideQteCoroutine = StartCoroutine(HideQteAfterDelay());
+    }
+
+    private IEnumerator HideQteAfterDelay()
+    {
+        yield return new WaitForSeconds(_resultDisplayTime);
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(false);
+
+        _hideQteCoroutine = null;
+    }
+
+    private void StopHideQteCoroutine()
+    {
+        if (_hideQteCoroutine != null)
+        {
+            StopCoroutine(_hideQteCoroutine);
+            _hideQteCoroutine = null;
+        }
+    }
+
+    public void HideQTE()
+    {
+        StopHideQteCoroutine();
+
+        if (_qtePanel != null)
+            _qtePanel.SetActive(false);
     }
 }

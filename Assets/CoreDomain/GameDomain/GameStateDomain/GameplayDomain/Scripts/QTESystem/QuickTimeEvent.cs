@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using Mirror;
@@ -18,7 +17,7 @@ public class QuickTimeEvent : NetworkBehaviour
     [SerializeField] private float timePerKey = 1f;
 
     [Header("Referências")]
-    [SerializeField] private QuickTimeEventUI qteUI;
+    private InGameUIView qteUI;
 
     private readonly KeyCode[] possibleKeys =
     {
@@ -53,18 +52,19 @@ public class QuickTimeEvent : NetworkBehaviour
     public event Action<string> QteSucceededOnClients;
     public event Action<string, bool> QteFinished;
 
+
     public void ShowInteractionPrompt()
     {
         if (qteUI != null)
             qteUI.ShowInteractionPrompt();
     }
+
     public void HideInteractionPrompt()
     {
         if (qteUI != null)
             qteUI.HideInteractionPrompt();
     }
 
-    // Chama pelo QteTrigger quando o jogador aperta F.
     public void StartQTE(string areaId)
     {
         if (!isClient || string.IsNullOrEmpty(areaId))
@@ -351,7 +351,9 @@ public class QuickTimeEvent : NetworkBehaviour
         if (!serverQTEActive)
             return;
 
-        string result = success ? "SUCESSO!" : "VOCÊ FALHOU! TENTE NOVAMENTE";
+        string result = success
+            ? "SUCESSO!"
+            : "VOCÊ FALHOU! TENTE NOVAMENTE";
 
         foreach (PlayerProgress progress in participants.Values)
         {
