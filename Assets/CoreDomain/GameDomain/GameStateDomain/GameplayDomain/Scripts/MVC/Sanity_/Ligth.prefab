@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 7610237203979003222}
   - component: {fileID: 1609956024387641510}
   m_Layer: 0
-  m_Name: s
+  m_Name: Ligth
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 1116420758222680875}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.34669, y: 5.58, z: -0.94}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -50,7 +50,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1116420758222680875}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -107,7 +107,7 @@ SphereCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -125,7 +125,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3a6b288fd5bcf4c4184c38fb9a7e8c27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::SanityLightView
-  innerRadius: 2.45
-  outerRadius: 6.02
+  innerRadius: 1
+  outerRadius: 3
   centerRegeneration: 10.84
   edgeRegeneration: 5.83

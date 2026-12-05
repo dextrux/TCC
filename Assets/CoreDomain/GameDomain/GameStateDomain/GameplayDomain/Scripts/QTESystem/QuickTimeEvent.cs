@@ -1,349 +1,605 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
-using UnityEngine.Events;
+using Zenject;
 
-public enum QTEType
+namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 {
-    Individual,
-    World
-}
-
-public class QuickTimeEvent : NetworkBehaviour
-{
-    [Header("Configuração do QTE")]
-    [SerializeField] private QTEType qteMode = QTEType.Individual;
-    [SerializeField] private int sequenceLength = 5;
-    [SerializeField] private float timePerKey = 1f;
-
-    [Header("Referências")]
-    [SerializeField] private QuickTimeEventUI qteUI;
-
-    private readonly KeyCode[] possibleKeys =
+    public enum QTEType
     {
-        KeyCode.W,
-        KeyCode.A,
-        KeyCode.S,
-        KeyCode.D
-    };
-
-    private class PlayerProgress
-    {
-        public NetworkConnectionToClient Connection;
-        public int CurrentStep;
-        public float Deadline;
-        public bool Completed;
+        Individual,
+        Road
     }
 
-    private readonly Dictionary<int, PlayerProgress> participants = new();
-
-    private KeyCode[] sequence;
-
-    [SerializeField] private bool serverQTEActive;
-    [SerializeField] private bool localQTEActive;
-    private bool inputSent;
-
-    private float localDeadline;
-
-    /// <summary>
-    ///  Area (QteTrigger) que iniciou o QTE em andamento. Vazio = iniciado sem area (tecla F)
-    /// </summary>
-    private string activeAreaId;
-    
-    public event System.Action<string> QteSucceeded;
-    
-    public event System.Action<string> QteSucceededOnClients;
-
-    private void Update()
+    public class QuickTimeEvent : NetworkBehaviour
     {
-        // Controle do tempo no servidor.
-        if (isServer && serverQTEActive)
-            CheckTimeouts();
+        [Header("Configuração do QTE")]
+        [SerializeField] private QTEType qteMode = QTEType.Individual;
+        [SerializeField] private int sequenceLength = 5;
+        [SerializeField] private float timePerKey = 1f;
+        [SerializeField] private int minimumRoadParticipants = 2;
+        [SerializeField] private float resultDisplayTime = 2.1f;
 
-        // Entrada do jogador no cliente.
-        if (!isClient)
-            return;
+        [SyncVar(hook = nameof(OnAreaCompletedHook))]
+        private bool areaCompleted;
 
-        if (!localQTEActive)
+        public bool IsAreaCompleted => areaCompleted;
+        public event Action<bool> AreaCompletedChanged;
+
+        // Model interno do participante no servidor
+        private class PlayerProgress
         {
-            if (Input.GetKeyDown(KeyCode.F))
-                CmdStartQTE(string.Empty);
-
-            return;
+            public NetworkConnectionToClient Connection;
+            public List<KeyCode> Sequence = new List<KeyCode>();
+            public int CurrentStep;
+            public float Deadline;
+            public bool Completed;
         }
 
-        UpdateLocalInput();
-    }
-
-    public void StartQTE()
-    {
-        CmdStartQTE(string.Empty);
-    }
-
-    // Chamado pelo QteTrigger da area: o servidor guarda quem iniciou para avisar a area certa no fim
-    public void StartQTE(string areaId)
-    {
-        CmdStartQTE(areaId ?? string.Empty);
-    }
-
-    [Command(requiresAuthority = false)]
-    private void CmdStartQTE(string areaId, NetworkConnectionToClient sender = null)
-    {
-        if (sender == null || sender.identity == null)
-            return;
-
-        if (serverQTEActive)
-            return;
-
-        if (sequenceLength <= 0 || timePerKey <= 0f)
-            return;
-
-        participants.Clear();
-
-        // Seleciona os participantes.
-        if (qteMode == QTEType.Individual)
+        // Model interno do timer local na View/Cliente
+        private struct LocalTimerModel
         {
-            AddParticipant(sender);
-        }
-        else
-        {
-            foreach (NetworkConnectionToClient connection
-                     in NetworkServer.connections.Values)
+            public bool Running;
+            public float StartTime;
+            public float Duration;
+
+            public void Start(float duration)
             {
-                if (connection != null && connection.identity != null)
-                    AddParticipant(connection);
+                Duration = Mathf.Max(0.01f, duration);
+                StartTime = Time.time;
+                Running = true;
+            }
+
+            public void Stop()
+            {
+                Running = false;
+            }
+
+            public float GetNormalizedRemaining()
+            {
+                if (!Running)
+                    return 0f;
+
+                float elapsed = Time.time - StartTime;
+                float normalized = Mathf.Clamp01(1f - (elapsed / Duration));
+                if (normalized <= 0f)
+                    Running = false;
+
+                return normalized;
             }
         }
 
-        if (participants.Count == 0)
-            return;
+        private readonly Dictionary<string, Dictionary<int, NetworkConnectionToClient>> playersInAreas =
+            new Dictionary<string, Dictionary<int, NetworkConnectionToClient>>();
+        private readonly Dictionary<int, PlayerProgress> participants =
+            new Dictionary<int, PlayerProgress>();
 
-        // O servidor gera a sequência.
-        sequence = new KeyCode[sequenceLength];
+        private bool serverQTEActive;
+        private bool localQTEActive;
+        private bool localRoadReady;
+        private bool localInputEnabled;
+        private string currentAreaId;
+        private Coroutine refreshCoroutine;
+        private LocalTimerModel _localTimer;
 
-        for (int i = 0; i < sequenceLength; i++)
+        public bool IsQTEActive => localQTEActive;
+        public bool IsIndividualMode => qteMode == QTEType.Individual;
+        public bool IsRoadMode => qteMode == QTEType.Road;
+        public bool CanStartQTE => IsIndividualMode || localRoadReady;
+
+        public event Action<string> QteSucceeded;
+        public event Action<string> QteSucceededOnClients;
+        public event Action<string, bool> QteFinished;
+
+        private IInGameUIView _uiView;
+
+        [Inject]
+        public void Construct(IInGameUIView uiView)
         {
-            sequence[i] = possibleKeys[
-                Random.Range(0, possibleKeys.Length)
-            ];
+            _uiView = uiView;
         }
 
-        activeAreaId = areaId;
-        serverQTEActive = true;
-
-        // Envia a primeira tecla para cada participante.
-        foreach (PlayerProgress progress in participants.Values)
+        public override void OnStartClient()
         {
-            progress.CurrentStep = 0;
-            progress.Completed = false;
-            SendNextKey(progress);
-        }
-
-        Debug.Log("QTE iniciado: " + qteMode);
-    }
-
-    [Server]
-    private void AddParticipant(NetworkConnectionToClient connection)
-    {
-        if (connection == null)
-            return;
-
-        if (participants.ContainsKey(connection.connectionId))
-            return;
-
-        participants.Add(
-            connection.connectionId,
-            new PlayerProgress
+            base.OnStartClient();
+            if (areaCompleted)
             {
-                Connection = connection,
-                CurrentStep = 0,
-                Deadline = 0f,
-                Completed = false
+                AreaCompletedChanged?.Invoke(true);
             }
-        );
-    }
+        }
 
-    [Server]
-    private void SendNextKey(PlayerProgress progress)
-    {
-        progress.Deadline = Time.time + timePerKey;
-
-        KeyCode key = sequence[progress.CurrentStep];
-
-        TargetShowPrompt(
-            progress.Connection,
-            key.ToString(),
-            timePerKey
-        );
-    }
-
-    [TargetRpc]
-    private void TargetShowPrompt(
-        NetworkConnectionToClient target,
-        string letter,
-        float duration)
-    {
-        localQTEActive = true;
-        inputSent = false;
-        localDeadline = Time.time + duration;
-
-        if (qteUI != null)
-            qteUI.ShowLetter(letter);
-    }
-
-    private void UpdateLocalInput()
-    {
-        float remaining = localDeadline - Time.time;
-
-        if (qteUI != null)
-            qteUI.UpdateTimer(remaining / timePerKey);
-
-        if (inputSent)
-            return;
-
-        foreach (KeyCode key in possibleKeys)
+        private void OnAreaCompletedHook(bool oldValue, bool newValue)
         {
-            if (Input.GetKeyDown(key))
+            if (newValue)
             {
-                inputSent = true;
-                localQTEActive = false;
+                AreaCompletedChanged?.Invoke(true);
+            }
+        }
 
-                CmdSubmitKey((int)key);
+        private void Update()
+        {
+            if (isServer && serverQTEActive)
+            {
+                CheckPlayerDeadlines();
+            }
+
+            if (!isLocalPlayer && !isClient)
                 return;
-            }
-        }
-    }
 
-    [Command(requiresAuthority = false)]
-    private void CmdSubmitKey(
-        int pressedKey,
-        NetworkConnectionToClient sender = null)
-    {
-        if (!serverQTEActive || sender == null)
-            return;
+            TickLocalUI();
 
-        if (!participants.TryGetValue(
-                sender.connectionId,
-                out PlayerProgress progress))
-            return;
-
-        if (progress.Completed)
-            return;
-
-        if (Time.time > progress.Deadline)
-        {
-            FinishServerQTE(false);
-            return;
-        }
-
-        KeyCode expectedKey = sequence[progress.CurrentStep];
-
-        if ((KeyCode)pressedKey != expectedKey)
-        {
-            FinishServerQTE(false);
-            return;
-        }
-
-        progress.CurrentStep++;
-
-        // Este jogador terminou a sequência.
-        if (progress.CurrentStep >= sequenceLength)
-        {
-            progress.Completed = true;
-
-            TargetShowWaiting(progress.Connection);
-
-            CheckWorldSuccess();
-            return;
-        }
-
-        // Envia a próxima tecla somente para este jogador.
-        SendNextKey(progress);
-    }
-
-    [TargetRpc]
-    private void TargetShowWaiting(NetworkConnectionToClient target)
-    {
-        localQTEActive = false;
-
-        if (qteUI != null)
-            qteUI.ShowWaiting();
-    }
-
-    [Server]
-    private void CheckWorldSuccess()
-    {
-        foreach (PlayerProgress progress in participants.Values)
-        {
-            if (!progress.Completed)
+            if (!localQTEActive || !localInputEnabled)
                 return;
+
+            if (Input.GetKeyDown(KeyCode.W))
+                SubmitLocalKey(KeyCode.W);
+            else if (Input.GetKeyDown(KeyCode.A))
+                SubmitLocalKey(KeyCode.A);
+            else if (Input.GetKeyDown(KeyCode.S))
+                SubmitLocalKey(KeyCode.S);
+            else if (Input.GetKeyDown(KeyCode.D))
+                SubmitLocalKey(KeyCode.D);
         }
 
-        FinishServerQTE(true);
-    }
-
-    [Server]
-    private void CheckTimeouts()
-    {
-        foreach (PlayerProgress progress in participants.Values)
+        public void TickLocalUI()
         {
-            if (!progress.Completed && Time.time > progress.Deadline)
+            if (!localQTEActive || !_localTimer.Running)
+                return;
+
+            ResolveUIView();
+            _uiView?.UpdateTimer(_localTimer.GetNormalizedRemaining());
+        }
+
+        public void RegisterPlayerInArea(string areaId)
+        {
+            if (!isClient || string.IsNullOrEmpty(areaId))
+                return;
+
+            currentAreaId = areaId;
+            CmdRegisterPlayerInArea(areaId);
+        }
+
+        public void UnregisterPlayerFromArea(string areaId)
+        {
+            if (!isClient || string.IsNullOrEmpty(areaId))
+                return;
+
+            localRoadReady = false;
+            CmdUnregisterPlayerFromArea(areaId);
+        }
+
+        public void StartQTE(string areaId)
+        {
+            if (!isClient || string.IsNullOrEmpty(areaId))
+                return;
+
+            CmdStartQTE(areaId);
+        }
+
+        private void ResolveUIView()
+        {
+            if (_uiView != null)
+                return;
+
+            _uiView = FindAnyObjectByType<InGameUIView>();
+        }
+
+        public void ShowInteractionPrompt()
+        {
+            ResolveUIView();
+            _uiView?.ShowInteractionPrompt();
+        }
+
+        public void HideInteractionPrompt()
+        {
+            ResolveUIView();
+            _uiView?.HideInteractionPrompt();
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdRegisterPlayerInArea(string areaId, NetworkConnectionToClient sender = null)
+        {
+            if (sender == null || qteMode != QTEType.Road)
+                return;
+
+            if (!playersInAreas.ContainsKey(areaId))
+                playersInAreas.Add(areaId, new Dictionary<int, NetworkConnectionToClient>());
+
+            playersInAreas[areaId][sender.connectionId] = sender;
+            UpdateAreaReadyState(areaId);
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdUnregisterPlayerFromArea(string areaId, NetworkConnectionToClient sender = null)
+        {
+            if (sender == null || !playersInAreas.ContainsKey(areaId))
+                return;
+
+            playersInAreas[areaId].Remove(sender.connectionId);
+
+            if (serverQTEActive && participants.ContainsKey(sender.connectionId))
             {
                 FinishServerQTE(false);
                 return;
             }
+
+            UpdateAreaReadyState(areaId);
         }
-    }
 
-    [Server]
-    private void FinishServerQTE(bool success)
-    {
-        if (!serverQTEActive)
-            return;
-
-        serverQTEActive = false;
-
-        string result = success ? "SUCESSO!" : "FALHOU!";
-
-        foreach (PlayerProgress progress in participants.Values)
+        [Command(requiresAuthority = false)]
+        private void CmdStartQTE(string areaId, NetworkConnectionToClient sender = null)
         {
-            if (progress.Connection != null)
+            if (sender == null || serverQTEActive)
+                return;
+
+            List<NetworkConnectionToClient> selectedPlayers = new List<NetworkConnectionToClient>();
+
+            if (qteMode == QTEType.Individual)
             {
-                TargetShowResult(progress.Connection, result);
+                selectedPlayers.Add(sender);
+            }
+            else
+            {
+                if (!playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
+                {
+                    TargetResetInteraction(sender);
+                    return;
+                }
+
+                CleanupDisconnectedPlayers(areaPlayers);
+
+                if (areaPlayers.Count < minimumRoadParticipants)
+                {
+                    TargetResetInteraction(sender);
+                    UpdateAreaReadyState(areaId);
+                    return;
+                }
+
+                if (!areaPlayers.ContainsKey(sender.connectionId))
+                {
+                    TargetResetInteraction(sender);
+                    return;
+                }
+
+                selectedPlayers.AddRange(areaPlayers.Values);
+            }
+
+            StartServerQTE(areaId, selectedPlayers);
+        }
+
+        [Server]
+        private void CleanupDisconnectedPlayers(Dictionary<int, NetworkConnectionToClient> areaPlayers)
+        {
+            List<int> toRemove = new List<int>();
+            foreach (KeyValuePair<int, NetworkConnectionToClient> kvp in areaPlayers)
+            {
+                if (kvp.Value == null || !kvp.Value.isReady)
+                    toRemove.Add(kvp.Key);
+            }
+
+            foreach (int id in toRemove)
+                areaPlayers.Remove(id);
+        }
+
+        [Server]
+        private void StartServerQTE(string areaId, List<NetworkConnectionToClient> selectedPlayers)
+        {
+            if (selectedPlayers.Count == 0)
+                return;
+
+            serverQTEActive = true;
+            currentAreaId = areaId;
+            participants.Clear();
+
+            foreach (NetworkConnectionToClient connection in selectedPlayers)
+            {
+                if (connection == null)
+                    continue;
+
+                PlayerProgress progress = new PlayerProgress
+                {
+                    Connection = connection,
+                    Deadline = Time.time + timePerKey
+                };
+
+                for (int i = 0; i < sequenceLength; i++)
+                {
+                    progress.Sequence.Add(GetRandomKey());
+                }
+
+                participants[connection.connectionId] = progress;
+                TargetStartQTE(connection, areaId);
+                SendNextPrompt(progress);
             }
         }
 
-        Debug.Log("Resultado do QTE: " + result);
-
-        participants.Clear();
-        sequence = null;
-
-        // Avisa a area que iniciou este QTE (so no sucesso)
-        string finishedAreaId = activeAreaId;
-        activeAreaId = null;
-
-        if (success && !string.IsNullOrEmpty(finishedAreaId))
+        [Server]
+        private void SendNextPrompt(PlayerProgress progress)
         {
-            QteSucceeded?.Invoke(finishedAreaId);
-            RpcQteSucceeded(finishedAreaId);
+            if (progress == null || progress.Connection == null)
+                return;
+
+            if (progress.CurrentStep >= progress.Sequence.Count)
+            {
+                progress.Completed = true;
+                TargetHideQTE(progress.Connection);
+                return;
+            }
+
+            progress.Deadline = Time.time + timePerKey;
+
+            TargetShowPrompt(
+                progress.Connection,
+                progress.Sequence[progress.CurrentStep].ToString(),
+                timePerKey
+            );
         }
-    }
 
-    [ClientRpc]
-    private void RpcQteSucceeded(string areaId)
-    {
-        QteSucceededOnClients?.Invoke(areaId);
-    }
+        [Command(requiresAuthority = false)]
+        private void CmdSubmitKey(string pressedKey, NetworkConnectionToClient sender = null)
+        {
+            if (sender == null || !serverQTEActive)
+                return;
 
-    [TargetRpc]
-    private void TargetShowResult(
-        NetworkConnectionToClient target,
-        string message)
-    {
-        localQTEActive = false;
-        inputSent = false;
+            if (!participants.TryGetValue(sender.connectionId, out PlayerProgress progress))
+                return;
 
-        if (qteUI != null)
-            qteUI.ShowResult(message);
+            if (progress.Completed || progress.CurrentStep >= progress.Sequence.Count)
+                return;
+
+            string expectedKey = progress.Sequence[progress.CurrentStep].ToString();
+
+            if (!string.Equals(pressedKey, expectedKey, StringComparison.OrdinalIgnoreCase))
+            {
+                FinishServerQTE(false);
+                return;
+            }
+
+            progress.CurrentStep++;
+
+            if (progress.CurrentStep >= progress.Sequence.Count)
+            {
+                progress.Completed = true;
+                TargetHideQTE(progress.Connection);
+                CheckAllPlayersCompleted();
+                return;
+            }
+
+            SendNextPrompt(progress);
+        }
+
+        [Server]
+        private void CheckPlayerDeadlines()
+        {
+            foreach (PlayerProgress progress in participants.Values)
+            {
+                if (progress.Completed)
+                    continue;
+
+                if (Time.time > progress.Deadline)
+                {
+                    FinishServerQTE(false);
+                    return;
+                }
+            }
+        }
+
+        [Server]
+        private void CheckAllPlayersCompleted()
+        {
+            foreach (PlayerProgress progress in participants.Values)
+            {
+                if (!progress.Completed)
+                    return;
+            }
+
+            FinishServerQTE(true);
+        }
+
+        [Server]
+        private void FinishServerQTE(bool success)
+        {
+            if (!serverQTEActive)
+                return;
+
+            serverQTEActive = false;
+
+            foreach (PlayerProgress progress in participants.Values)
+            {
+                if (progress.Connection == null)
+                    continue;
+
+                TargetShowResult(progress.Connection, success ? "SUCESSO!" : "FALHA!");
+            }
+
+            if (success)
+            {
+                areaCompleted = true;
+
+                foreach (PlayerProgress progress in participants.Values)
+                {
+                    if (progress.Connection != null)
+                        TargetNotifySuccess(progress.Connection, currentAreaId);
+                }
+
+                RpcNotifyQteSucceededOnClients(currentAreaId);
+            }
+
+            foreach (PlayerProgress progress in participants.Values)
+            {
+                if (progress.Connection != null)
+                    TargetNotifyFinished(progress.Connection, currentAreaId, success);
+            }
+
+            participants.Clear();
+
+            if (refreshCoroutine != null)
+                StopCoroutine(refreshCoroutine);
+
+            if (qteMode == QTEType.Road && !areaCompleted)
+                refreshCoroutine = StartCoroutine(RefreshAreaStateAfterResult(currentAreaId));
+        }
+
+        [Server]
+        private IEnumerator RefreshAreaStateAfterResult(string areaId)
+        {
+            yield return new WaitForSeconds(resultDisplayTime);
+
+            UpdateAreaReadyState(areaId);
+            refreshCoroutine = null;
+        }
+
+        [Server]
+        private void UpdateAreaReadyState(string areaId)
+        {
+            if (!playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
+                return;
+
+            CleanupDisconnectedPlayers(areaPlayers);
+
+            List<NetworkConnectionToClient> connections = new List<NetworkConnectionToClient>(areaPlayers.Values);
+            bool ready = connections.Count >= minimumRoadParticipants;
+
+            foreach (NetworkConnectionToClient connection in connections)
+            {
+                if (connection == null)
+                    continue;
+
+                if (ready)
+                    TargetShowReadyToStart(connection);
+                else
+                    TargetShowWaiting(connection);
+            }
+        }
+
+        private KeyCode GetRandomKey()
+        {
+            KeyCode[] keys = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D };
+            return keys[UnityEngine.Random.Range(0, keys.Length)];
+        }
+
+        private void SubmitLocalKey(KeyCode key)
+        {
+            localInputEnabled = false;
+            _localTimer.Stop();
+            CmdSubmitKey(key.ToString());
+        }
+
+        [TargetRpc]
+        private void TargetResetInteraction(NetworkConnectionToClient target)
+        {
+            QteFinished?.Invoke(currentAreaId, false);
+        }
+
+        [TargetRpc]
+        private void TargetStartQTE(NetworkConnectionToClient target, string areaId)
+        {
+            currentAreaId = areaId;
+            localQTEActive = true;
+            localInputEnabled = false;
+            _localTimer.Stop();
+
+            ResolveUIView();
+            _uiView?.HideInteractionPrompt();
+        }
+
+        [TargetRpc]
+        private void TargetShowPrompt(NetworkConnectionToClient target, string letter, float duration)
+        {
+            localQTEActive = true;
+            localInputEnabled = true;
+            _localTimer.Start(duration);
+
+            ResolveUIView();
+            if (_uiView != null)
+            {
+                _uiView.ShowLetter(letter);
+                _uiView.UpdateTimer(1f);
+            }
+        }
+
+        [TargetRpc]
+        private void TargetHideQTE(NetworkConnectionToClient target)
+        {
+            localInputEnabled = false;
+            _localTimer.Stop();
+
+            ResolveUIView();
+            _uiView?.HideQTE();
+        }
+
+        [TargetRpc]
+        private void TargetShowResult(NetworkConnectionToClient target, string message)
+        {
+            localQTEActive = false;
+            localInputEnabled = false;
+            _localTimer.Stop();
+
+            ResolveUIView();
+            _uiView?.ShowResult(message);
+        }
+
+        [TargetRpc]
+        private void TargetShowWaiting(NetworkConnectionToClient target)
+        {
+            localRoadReady = false;
+
+            ResolveUIView();
+            if (_uiView != null)
+            {
+                _uiView.HideInteractionPrompt();
+                _uiView.ShowWaiting();
+            }
+        }
+
+        [TargetRpc]
+        private void TargetShowReadyToStart(NetworkConnectionToClient target)
+        {
+            localRoadReady = true;
+
+            ResolveUIView();
+            if (_uiView != null)
+            {
+                _uiView.ShowReadyToStart();
+                _uiView.ShowInteractionPrompt();
+            }
+        }
+
+        [TargetRpc]
+        private void TargetNotifySuccess(NetworkConnectionToClient target, string areaId)
+        {
+            QteSucceeded?.Invoke(areaId);
+        }
+
+        [ClientRpc]
+        private void RpcNotifyQteSucceededOnClients(string areaId)
+        {
+            QteSucceededOnClients?.Invoke(areaId);
+        }
+
+        [TargetRpc]
+        private void TargetNotifyFinished(NetworkConnectionToClient target, string areaId, bool success)
+        {
+            QteFinished?.Invoke(areaId, success);
+        }
+
+        public override void OnStopServer()
+        {
+            base.OnStopServer();
+
+            playersInAreas.Clear();
+            participants.Clear();
+            serverQTEActive = false;
+            areaCompleted = false;
+            _localTimer.Stop();
+
+            if (refreshCoroutine != null)
+            {
+                StopCoroutine(refreshCoroutine);
+                refreshCoroutine = null;
+            }
+        }
     }
 }

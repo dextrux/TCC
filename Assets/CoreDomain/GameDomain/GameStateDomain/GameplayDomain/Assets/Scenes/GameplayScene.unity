@@ -1869,6 +1869,10 @@ MonoBehaviour:
   _item1: {fileID: 1301747844}
   _item2: {fileID: 1089640336}
   _item3: {fileID: 465336129}
+  _qtePanel: {fileID: 1354539333}
+  _qteText: {fileID: 1277820759}
+  _qteTimerSlider: {fileID: 1354539329}
+  _resultDisplayTime: 2
 --- !u!4 &1034495634
 Transform:
   m_ObjectHideFlags: 0
@@ -2177,6 +2181,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1277820759 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1435347390738697977, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
+  m_PrefabInstance: {fileID: 1354539328}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1354539331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &1282221152
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2188,7 +2203,7 @@ PrefabInstance:
     - target: {fileID: 1525930649360537251, guid: e707d37275e35cf49902d88a38944e5c, type: 3}
       propertyPath: qteUI
       value: 
-      objectReference: {fileID: 1354539329}
+      objectReference: {fileID: 0}
     - target: {fileID: 5413515879615762971, guid: e707d37275e35cf49902d88a38944e5c, type: 3}
       propertyPath: m_Name
       value: QTEManager
@@ -2334,6 +2349,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 490947762}
     m_Modifications:
+    - target: {fileID: 1435347390738697977, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
+      propertyPath: m_margin.z
+      value: -363.50195
+      objectReference: {fileID: 0}
     - target: {fileID: 3213369479929697466, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
       propertyPath: m_Name
       value: QTEPanel
@@ -2388,6 +2407,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5321780641130916040, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
       propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5363920264240989865, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
+      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6037545587515100684, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
@@ -2452,11 +2475,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6037545587515100684, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 40
+      value: 809.5
       objectReference: {fileID: 0}
     - target: {fileID: 6037545587515100684, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 417
       objectReference: {fileID: 0}
     - target: {fileID: 6037545587515100684, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2518,15 +2541,15 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
 --- !u!114 &1354539329 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4617179666196714890, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2112009869744478141, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
   m_PrefabInstance: {fileID: 1354539328}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1354539333}
+  m_GameObject: {fileID: 1354539332}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 920902aec90957b46875b8e30ffb8efc, type: 3}
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: GameplayAssembly::QuickTimeEventUI
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!224 &1354539330 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6037545587515100684, guid: 1e4034762f855e94891f9efe0b14329f, type: 3}
