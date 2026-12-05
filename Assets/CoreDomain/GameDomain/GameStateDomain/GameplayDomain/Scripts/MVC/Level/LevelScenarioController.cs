@@ -31,6 +31,17 @@ public class LevelScenarioController : ILevelScenarioController {
         await _levelFactory.ReleaseLevelFromMemory();
     }
 
+    public async Awaitable ReleaseLevelAsync()
+    {
+        if (_currentLevelTrackData == null)
+        {
+            return;
+        }
+
+        await _levelFactory.ReleaseLevelFromMemory();
+        _currentLevelTrackData = null;
+    }
+
     private class LevelTrackData {
         public readonly LevelScenarioView LevelTrackView;
         public readonly string TrackAddress;

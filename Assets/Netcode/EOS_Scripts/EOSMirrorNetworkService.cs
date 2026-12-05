@@ -1,4 +1,3 @@
-
 using System;
 using System.Threading;
 using CoreDomain.Scripts.Services.Logger.Base;
@@ -170,6 +169,8 @@ public class EOSMirrorNetworkService : INetworkService
 
     public void Disconnect()
     {
+        _networkManager.SuppressDisconnectMenu();
+
         if (NetworkServer.active && NetworkClient.active)
         {
             _networkManager.StopHost();

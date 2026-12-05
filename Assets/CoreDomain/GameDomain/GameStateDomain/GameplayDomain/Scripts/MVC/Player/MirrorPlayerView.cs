@@ -1,5 +1,7 @@
+
 using Mirror;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Zenject;
 
 public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
@@ -28,6 +30,12 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
     private float _pitch;
     private bool _isLocal;
 
+    private Scene _originalCameraScene;
+    private Vector3 _originalCameraPosition;
+    private Quaternion _originalCameraRotation;
+    private Transform _originalCameraParent;
+    private bool _cameraAttached;
+
     public bool IsLocalPlayer => _isLocal;
 
     [Inject]
@@ -47,8 +55,23 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
 
         _isLocal = true;
         playerCamera = Camera.main;
-        playerCamera.transform.SetParent(cameraPivot);
-        playerCamera.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+
+        if (playerCamera != null) {
+            _originalCameraScene = playerCamera.gameObject.scene;
+            _originalCameraPosition = playerCamera.transform.position;
+            _originalCameraRotation = playerCamera.transform.rotation;
+            _originalCameraParent = playerCamera.transform.parent;
+            _cameraAttached = true;
+
+            playerCamera.transform.SetParent(cameraPivot);
+            playerCamera.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+
+            Debug.Log($"[NETCODE][CAMERA] Camera vinculada ao jogador. Cena original: {_originalCameraScene.name}");
+        }
+        else {
+            Debug.LogError("[NETCODE][CAMERA] Camera.main nao encontrada ao iniciar o jogador local.");
+        }
+
         ActivateLocalCamera();
         HideOwnerVisuals();
         InitializeRotationFromTransform();
@@ -58,15 +81,59 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
 
     public override void OnStopLocalPlayer() {
         base.OnStopLocalPlayer();
+
+        RestoreLocalCamera();
+
         _isLocal = false;
-        playerCamera.transform.SetParent(null);
         _playerController?.ReleasePLayerView(this);
     }
 
     private void OnDestroy() {
+        RestoreLocalCamera();
+
         if (_isLocal) {
             _playerController?.ReleasePLayerView(this);
         }
+    }
+
+    private void RestoreLocalCamera() {
+        if (!_cameraAttached || playerCamera == null) {
+            return;
+        }
+
+        _cameraAttached = false;
+
+        playerCamera.transform.SetParent(null);
+
+        if (_originalCameraScene.IsValid() && _originalCameraScene.isLoaded) {
+            if (playerCamera.gameObject.scene != _originalCameraScene) {
+                SceneManager.MoveGameObjectToScene(playerCamera.gameObject, _originalCameraScene);
+            }
+
+            if (_originalCameraParent != null) {
+                playerCamera.transform.SetParent(_originalCameraParent);
+            }
+        }
+        else {
+            Debug.LogWarning("[NETCODE][CAMERA] Cena original da camera nao esta carregada.");
+        }
+
+        playerCamera.transform.SetPositionAndRotation(_originalCameraPosition, _originalCameraRotation);
+
+        playerCamera.enabled = true;
+        playerCamera.tag = "MainCamera";
+
+        if (playerAudioListener != null) {
+            playerAudioListener.enabled = false;
+        }
+
+        AudioListener cameraAudioListener = playerCamera.GetComponent<AudioListener>();
+
+        if (cameraAudioListener != null) {
+            cameraAudioListener.enabled = true;
+        }
+
+        Debug.Log($"[NETCODE][CAMERA] Camera restaurada. Cena atual: {playerCamera.gameObject.scene.name}");
     }
 
     private void InitializeRotationFromTransform() {
@@ -92,7 +159,7 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
         float inputY = Mathf.Clamp(cameraInput.y, -maxCameraInputPerMessage, maxCameraInputPerMessage);
 
         _yaw = Mathf.Repeat(_yaw + inputX * cameraSensitivity, 360f);
-        _pitch = Mathf.Clamp(_pitch - inputY * cameraSensitivity, minPitch, maxPitch);
+        _pitch = Mathf.Clamp(_pitch - inputY, minPitch, maxPitch);
 
         transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 

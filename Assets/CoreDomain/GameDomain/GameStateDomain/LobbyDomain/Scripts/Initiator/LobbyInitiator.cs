@@ -3,6 +3,7 @@ using System.Threading;
 using CoreDomain.GameDomain.GameStateDomain.LobbyDomain.Scripts.Commands.EntryPoint;
 using CoreDomain.GameDomain.Scripts.States.LobbyState;
 using CoreDomain.Scripts.CoreInitiator.Base;
+using CoreDomain.Scripts.Mvc.LoadingScreen;
 using CoreDomain.Scripts.Services.CommandFactory;
 using CoreDomain.Scripts.Services.InitiatorInvokerService;
 using CoreDomain.Scripts.Services.SceneService;
@@ -15,15 +16,17 @@ namespace CoreDomain.GameDomain.GameStateDomain.LobbyDomain.Scripts.Initiator {
         private readonly ISceneInitiatorsService _sceneInitiatorsService;
         private readonly ILobbyController _lobbyController;
         private readonly IInputService _inputService;
+        private readonly ILoadingScreenController _loadingScreenController;
 
         public ScenesType SceneType => ScenesType.LobbyScene;
 
         public LobbyInitiator(ICommandFactory commandFactory, ISceneInitiatorsService sceneInitiatorsService,
-            ILobbyController lobbyController, IInputService inputService) {
+            ILobbyController lobbyController, IInputService inputService, ILoadingScreenController loadingScreenController) {
             _sceneInitiatorsService = sceneInitiatorsService;
             _commandFactory = commandFactory;
             _lobbyController = lobbyController;
             _inputService = inputService;
+            _loadingScreenController = loadingScreenController;
 
             _sceneInitiatorsService.RegisterInitiator(this);
         }
@@ -31,6 +34,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.LobbyDomain.Scripts.Initiator {
         public async Awaitable LoadEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource) {
             var enterData = (LobbyInitiatorEnterData)enterDataObject;
             await _commandFactory.CreateCommandAsync<EnterLobbyStateCommand>().SetEnterData().Execute(cancellationTokenSource);
+
+            Time.timeScale = 1f;
+            _loadingScreenController.Hide();
+
+            Debug.Log("[LOBBY] Lobby carregado. Tela de loading desativada.");
         }
 
         public Awaitable StartEntryPoint(IInitiatorEnterData enterDataObject, CancellationTokenSource cancellationTokenSource) {

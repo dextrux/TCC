@@ -1,5 +1,6 @@
-
+using System;
 using System.Collections;
+using UnityEngine.EventSystems;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,10 +27,26 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
     [Header("QTE - Configuração")]
     [SerializeField] private float _resultDisplayTime = 2f;
 
+    [Header("Desconexão")]
+    [SerializeField] private GameObject _disconnectPanel;
+    [SerializeField] private TMP_Text _disconnectMessageText;
+    [SerializeField] private Button _disconnectReturnButton;
+
+    private Action _onDisconnectReturn;
     private Coroutine _hideQteCoroutine;
 
     private void Awake()
     {
+        if (_disconnectPanel != null)
+        {
+            _disconnectPanel.SetActive(false);
+        }
+
+        if (_disconnectReturnButton != null)
+        {
+            _disconnectReturnButton.onClick.AddListener(OnDisconnectReturnClicked);
+        }
+
         if (_qtePanel != null)
             _qtePanel.SetActive(false);
 
@@ -244,5 +261,49 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
 
         if (_qtePanel != null)
             _qtePanel.SetActive(false);
+    }
+
+    public bool ShowDisconnectMenu(string message, Action onReturnToMenu)
+    {
+        if (_disconnectPanel == null || _disconnectMessageText == null || _disconnectReturnButton == null)
+        {
+            Debug.LogError("[NETCODE] Configure as referencias de desconexao no InGameUIView.");
+            return false;
+        }
+
+        _onDisconnectReturn = onReturnToMenu;
+        _disconnectMessageText.text = message;
+        _disconnectPanel.SetActive(true);
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(_disconnectReturnButton.gameObject);
+        }
+
+        _disconnectReturnButton.Select();
+        return true;
+    }
+
+    public void HideDisconnectMenu()
+    {
+        _onDisconnectReturn = null;
+
+        if (_disconnectPanel != null)
+        {
+            _disconnectPanel.SetActive(false);
+        }
+    }
+
+    private void OnDisconnectReturnClicked()
+    {
+        _onDisconnectReturn?.Invoke();
+    }
+
+    private void OnDestroy()
+    {
+        if (_disconnectReturnButton != null)
+        {
+            _disconnectReturnButton.onClick.RemoveListener(OnDisconnectReturnClicked);
+        }
     }
 }

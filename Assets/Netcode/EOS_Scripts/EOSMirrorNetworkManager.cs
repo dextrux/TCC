@@ -1,4 +1,3 @@
-
 using CoreDomain.Scripts.Services.Logger.Base;
 using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
@@ -22,6 +21,9 @@ public class EOSMirrorNetworkManager : NetworkManager
     private bool _clientGameplayReady;
     private bool _playerRequested;
     private bool _clientStartGamePending;
+    private bool _suppressDisconnectMenu;
+
+    public event Action<string> GameplayDisconnected;
 
     private readonly HashSet<NetworkConnectionToClient> _pendingPlayers = new HashSet<NetworkConnectionToClient>();
 
@@ -48,6 +50,7 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         _serverGameplayReady = false;
         _serverLobbyGameStarted = false;
+        _suppressDisconnectMenu = false;
         _pendingPlayers.Clear();
 
         _networkQuickTimeEventService?.SetUp();
@@ -91,6 +94,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _clientGameplayReady = false;
         _playerRequested = false;
         _clientStartGamePending = false;
+        _suppressDisconnectMenu = false;
 
         NetworkClient.RegisterHandler<PlayerConnectionNotificationMessage>(OnPlayerConnectionNotificationMessage);
         NetworkClient.RegisterHandler<LobbyPlayerCountMessage>(OnLobbyPlayerCountMessage);
@@ -225,6 +229,10 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     public override void OnClientDisconnect()
     {
+        bool hostDisconnected = !_suppressDisconnectMenu &&
+                                !NetworkServer.active &&
+                                _clientGameplayReady;
+
         LogService.LogTopic(
             "<color=#FF00FF>CLIENTE DESCONECTADO DO SERVIDOR!</color>",
             LogTopicType.GameState
@@ -232,7 +240,17 @@ public class EOSMirrorNetworkManager : NetworkManager
 
         _lobbyService?.Value.HandleMirrorDisconnected();
 
+        if (hostDisconnected)
+        {
+            GameplayDisconnected?.Invoke("O host se desconectou da partida.");
+        }
+
         base.OnClientDisconnect();
+    }
+
+    public void SuppressDisconnectMenu()
+    {
+        _suppressDisconnectMenu = true;
     }
 
     public override void OnServerAddPlayer(NetworkConnectionToClient connection)
@@ -561,24 +579,39 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     public override void OnServerDisconnect(NetworkConnectionToClient connection)
     {
+        if (connection == null)
+        {
+            return;
+        }
+
+        bool clientDisconnected = !_suppressDisconnectMenu &&
+                                  _serverGameplayReady &&
+                                  _serverLobbyGameStarted &&
+                                  connection != NetworkServer.localConnection;
+
         int disconnectedId = connection.connectionId;
 
         _pendingPlayers.Remove(connection);
         _networkInventoryService?.RemovePlayer(disconnectedId);
 
         LogService.LogTopic(
-            "<color=#FF00FF>JOGADOR DESCONECTADO!</color> Connection ID: " + disconnectedId,
+            "<color=#FF00FF>CLIENTE DESCONECTADO!</color> Connection ID: " + disconnectedId,
             LogTopicType.GameState
         );
 
         NetworkServer.SendToAll(new PlayerConnectionNotificationMessage
         {
-            Message = $"Jogador {disconnectedId} desconectou da partida."
+            Message = $"Cliente {disconnectedId} desconectou da partida."
         });
 
         base.OnServerDisconnect(connection);
 
         BroadcastLobbyPlayerCount(connection);
+
+        if (clientDisconnected)
+        {
+            GameplayDisconnected?.Invoke("O cliente se desconectou da partida.");
+        }
     }
 
     private void OnPlayerConnectionNotificationMessage(PlayerConnectionNotificationMessage message)
