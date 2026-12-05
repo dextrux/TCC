@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Density: 0.3
     - _EdgeFade: 0.4
-    - _LightInfluence: 0.8
+    - _LightInfluence: 0
     - _NoiseScale: 2
     m_Colors:
     - _FogColor: {r: 0.85, g: 0.88, b: 0.92, a: 1}
