@@ -1,7 +1,5 @@
 using System;
 
-using System;
-
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.InGameUI {
     public interface IInGameUIView {
         public void SetUp(Action onUnpauseClick, Action onConfigClick, Action onKickPLayerClick, Action onHelpClick, Action onBackToMenuClick, Action onExitClick);
