@@ -101,6 +101,33 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             return _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
         }
 
+        public bool TryGetRandomPointOnNavMesh(Vector3 center, float radius, float minStep, out Vector3 result)
+        {
+            const int maxAttempts = 12;
+            var minDist = Mathf.Max(0.1f, minStep);
+            var sampleRange = Mathf.Max(navMeshSampleDistance, radius * 0.5f);
+
+            for (var i = 0; i < maxAttempts; i++)
+            {
+                var randomDirection = Random.insideUnitSphere * radius;
+                randomDirection.y = 0f;
+
+                if (randomDirection.sqrMagnitude < minDist * minDist)
+                    randomDirection = randomDirection.normalized * minDist;
+
+                var candidate = center + randomDirection;
+
+                if (NavMesh.SamplePosition(candidate, out var hit, sampleRange, NavMesh.AllAreas))
+                {
+                    result = hit.position;
+                    return true;
+                }
+            }
+
+            result = Vector3.zero;
+            return false;
+        }
+
         /// <summary>
         /// Distancia a pe ate o ponto, pela NavMesh. Infinito se nao ha caminho completo.
         /// </summary>

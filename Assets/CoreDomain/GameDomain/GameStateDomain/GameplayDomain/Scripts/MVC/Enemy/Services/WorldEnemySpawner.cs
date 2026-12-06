@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Services;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
@@ -15,6 +16,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private readonly EnemyFactory _enemyFactory;
         private readonly IUpdateSubscriptionService _updateSubscriptionService;
         private readonly INoiseManager _noiseManager;
+        private readonly IHidingService _hidingService;
         private readonly Dictionary<EnemySpawnPoint, IEnemyController> _controllers = new();
 
         private bool _isRunning;
@@ -23,11 +25,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public event Action<IEnemyController, Transform> PlayerKilled;
 
         public WorldEnemySpawner(EnemyFactory enemyFactory, IUpdateSubscriptionService updateSubscriptionService,
-            INoiseManager noiseManager)
+            INoiseManager noiseManager, IHidingService hidingService)
         {
             _enemyFactory = enemyFactory;
             _updateSubscriptionService = updateSubscriptionService;
             _noiseManager = noiseManager;
+            _hidingService = hidingService;
         }
 
         public void StartSpawning()
@@ -67,7 +70,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
                 spawnPoint.GetWaypointPositions(),
                 spawnPoint.PingPongPatrol,
                 _updateSubscriptionService,
-                _noiseManager);
+                _noiseManager,
+                _hidingService);
 
             controller.PlayerKilled += player => PlayerKilled?.Invoke(controller, player);
             controller.Setup();

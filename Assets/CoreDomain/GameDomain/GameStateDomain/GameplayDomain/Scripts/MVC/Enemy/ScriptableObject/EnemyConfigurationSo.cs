@@ -26,7 +26,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         [SerializeField] private float loseTargetTime = 3f;
         [Tooltip("Tempo procurando no local do ruido (ou onde viu o jogador pela ultima vez)")]
         [SerializeField] private float investigateWaitTime = 3f;
+        [Header("Search / Investigate")]
+        [SerializeField] private int _searchPointCount = 3;
+        [SerializeField] private float _searchRadius = 6f;
 
+        public int SearchPointCount => _searchPointCount;
+        public float SearchRadius => _searchRadius;
         public string EnemyName => enemyName;
         public int EnemyId => enemyId;
         public EnemyView EnemyPrefab => enemyPrefab;

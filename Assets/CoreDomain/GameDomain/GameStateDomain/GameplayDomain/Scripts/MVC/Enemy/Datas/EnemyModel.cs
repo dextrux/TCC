@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas
@@ -8,7 +9,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         Investigate,
         Chase
     }
-
+    
     // Estado de animacao sincronizado com os clientes
     public enum EnemyAnimState : byte
     {
@@ -23,11 +24,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     {
         private float _waitTimer;
         private int _waypointDirection = 1;
+        private int _remainingSearchPoints;
 
         public EnemyState State { get; private set; } = EnemyState.Patrol;
         public int WaypointIndex { get; private set; }
 
         public Vector3 LastKnownTargetPosition { get; private set; }
+        public Vector3 SearchCenter { get; private set; }
         public float LoseTargetTimer { get; private set; }
         public bool IsTargetVisible => LoseTargetTimer <= 0f;
 
@@ -44,6 +47,21 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             LastKnownTargetPosition = position;
             LoseTargetTimer = 0f;
+        }
+
+        public void BeginSearch(Vector3 center, int count)
+        {
+            SearchCenter = center;
+            _remainingSearchPoints = Math.Max(0, count);
+        }
+
+        public bool TryUseSearchPoint()
+        {
+            if (_remainingSearchPoints <= 0)
+                return false;
+
+            _remainingSearchPoints--;
+            return true;
         }
 
         public void AddLoseTime(float deltaTime) => LoseTargetTimer += deltaTime;

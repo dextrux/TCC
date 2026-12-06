@@ -13,6 +13,8 @@ using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.S
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.OfferingsUI;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Services.LevelCancellationToken;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.UI.OfferingsUI;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Services;
 using UnityEngine;
 using Zenject;
 
@@ -64,10 +66,19 @@ public class GameplayInstaller : MonoInstaller
 
         Container.Bind<SanityControllerFactory>()
             .AsSingle();
+
+        //Hinding system
+        Container.Bind<HidingZoneAddressableLoader>()
+        .AsSingle();
+
+        Container.Bind<IHidingService>()
+        .To<HidingService>()
+        .AsSingle();
     }
 
     private void BindControllers()
     {
+        Container.BindInterfacesTo<HidingSystemEntryPoint>().AsSingle().NonLazy();
         Container.BindInterfacesTo<LevelScenarioController>().AsSingle().NonLazy();
         Container.BindInterfacesTo<WorldObjectSpawner>().AsSingle();
         Container.BindInterfacesTo<WorldEnemySpawner>().AsSingle();
