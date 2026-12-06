@@ -1,9 +1,9 @@
-
 using System;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.Interfaces;
 using CoreDomain.Scripts.Services.UpdateService;
 using UnityEngine;
+using Mirror;
 using Zenject;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem
@@ -59,13 +59,29 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
             _updateSubscriptionService = updateSubscriptionService;
         }
 
+        
         private void Start()
         {
+            if (!NetworkServer.active)
+                return;
+
+            if (_updateSubscriptionService == null)
+            {
+                Debug.LogError(
+                    $"[NoiseListener] UpdateSubscriptionService não foi injetado em {name}",
+                    this
+                );
+                return;
+            }
+
             _updateSubscriptionService.RegisterFixedUpdatable(this);
         }
-
+        
         public void ConstructEnemy(INoiseManager noiseManager)
         {
+            if (!NetworkServer.active)
+                return;
+
             if (_noiseManager != null && _noiseManager != noiseManager)
             {
                 _noiseManager.UnregisterListener(this);
@@ -74,31 +90,34 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
             _noiseManager = noiseManager;
 
             if (!isActiveAndEnabled || _noiseManager == null) return;
-            
+
             _noiseManager.RegisterListener(this);
         }
 
         public void Release()
         {
-            _updateSubscriptionService.UnregisterFixedUpdatable(this);
+            _updateSubscriptionService?.UnregisterFixedUpdatable(this);
+
             if (_noiseManager == null) return;
-            
+
             _noiseManager.UnregisterListener(this);
             _noiseManager = null;
         }
 
         private void OnEnable()
         {
-            //_updateSubscriptionService.RegisterFixedUpdatable(this);
+            if (!NetworkServer.active)
+                return;
+
             _noiseManager?.RegisterListener(this);
         }
 
         private void OnDisable()
         {
-            _updateSubscriptionService.UnregisterFixedUpdatable(this);
+            _updateSubscriptionService?.UnregisterFixedUpdatable(this);
             _noiseManager?.UnregisterListener(this);
         }
-
+        
         private void OnDestroy()
         {
             Release();

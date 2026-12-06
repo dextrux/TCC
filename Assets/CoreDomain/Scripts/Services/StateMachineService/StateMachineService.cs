@@ -60,7 +60,7 @@ namespace CoreDomain.Scripts.Services.StateMachineService
             }
             catch (Exception e)
             {
-                LogService.LogError(e.Message);
+                Debug.LogError(e);
                 throw;
             }
         }

@@ -89,5 +89,6 @@ public class GameplayInstaller : MonoInstaller
         Container.Bind<IGameplayController>().To<GameplayController>().AsSingle();
         Container.BindInterfacesTo<IngameUIController>().AsSingle().WithArguments<IInGameUIView>(_inGameUIView).NonLazy();
         Container.BindInterfacesAndSelfTo<OfferingsUIBinder>().AsSingle().NonLazy();
+        Container.BindInterfacesTo<DeathScreenEffectBridge>().AsSingle().NonLazy();
     }
 }
