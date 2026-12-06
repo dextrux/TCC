@@ -15,6 +15,7 @@ using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Services.Leve
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.UI.OfferingsUI;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.InGameUI;
 using UnityEngine;
 using Zenject;
 
@@ -74,6 +75,8 @@ public class GameplayInstaller : MonoInstaller
         Container.Bind<IHidingService>()
         .To<HidingService>()
         .AsSingle();
+        
+        Container.Bind<IInGameUIView>().FromInstance(_inGameUIView).AsSingle();
     }
 
     private void BindControllers()

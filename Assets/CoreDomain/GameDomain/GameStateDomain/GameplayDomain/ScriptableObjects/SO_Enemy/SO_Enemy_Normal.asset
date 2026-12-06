@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject.EnemyConfigurationSo
   enemyName: 
   enemyId: 1066293092
-  enemyPrefab: {fileID: 0}
+  enemyPrefab: {fileID: -3035308306785181477, guid: e1ced4021e9c8d34ab6f9c4a1252db9b, type: 3}
   patrolSpeed: 2
   investigateSpeed: 3.5
   chaseSpeed: 5

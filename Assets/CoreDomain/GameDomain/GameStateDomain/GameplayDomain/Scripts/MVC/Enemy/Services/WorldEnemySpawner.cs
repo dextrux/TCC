@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
 using UnityEngine;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;

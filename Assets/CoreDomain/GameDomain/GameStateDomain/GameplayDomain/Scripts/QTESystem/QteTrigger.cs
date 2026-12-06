@@ -66,12 +66,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
             if (Input.GetKeyDown(KeyCode.F))
             {
-                if (!_event.CanStartQTE)
+                if (!_event.CanStartQte)
                     return;
 
                 _interactionRequested = true;
                 _event.HideInteractionPrompt();
-                _event.StartQTE(areaId);
+                _event.StartQte(areaId);
             }
         }
 
@@ -149,7 +149,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                 _waitingToRetry)
                 return;
 
-            if (!_event.IsIndividualMode && !_event.CanStartQTE)
+            if (!_event.IsIndividualMode && !_event.CanStartQte)
                 return;
 
             _event.ShowInteractionPrompt();

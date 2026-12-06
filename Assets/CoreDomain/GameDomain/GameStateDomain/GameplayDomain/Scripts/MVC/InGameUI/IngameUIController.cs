@@ -1,3 +1,5 @@
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.InGameUI;
+
 public class IngameUIController: IInGameUIController {
     public IInGameUIView _inGameUIView;
 

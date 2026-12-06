@@ -1,13 +1,14 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.InGameUI;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 {
-    public enum QTEType
+    public enum QteType
     {
         Individual,
         Road
@@ -16,16 +17,16 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
     public class QuickTimeEvent : NetworkBehaviour
     {
         [Header("Configuração do QTE")]
-        [SerializeField] private QTEType qteMode = QTEType.Individual;
+        [SerializeField] private QteType qteMode = QteType.Individual;
         [SerializeField] private int sequenceLength = 5;
         [SerializeField] private float timePerKey = 1f;
         [SerializeField] private int minimumRoadParticipants = 2;
         [SerializeField] private float resultDisplayTime = 2.1f;
 
         [SyncVar(hook = nameof(OnAreaCompletedHook))]
-        private bool areaCompleted;
+        private bool _areaCompleted;
 
-        public bool IsAreaCompleted => areaCompleted;
+        public bool IsAreaCompleted => _areaCompleted;
         public event Action<bool> AreaCompletedChanged;
 
         // Model interno do participante no servidor
@@ -42,13 +43,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         private struct LocalTimerModel
         {
             public bool Running;
-            public float StartTime;
-            public float Duration;
+            private float _startTime;
+            private float _duration;
 
             public void Start(float duration)
             {
-                Duration = Mathf.Max(0.01f, duration);
-                StartTime = Time.time;
+                _duration = Mathf.Max(0.01f, duration);
+                _startTime = Time.time;
                 Running = true;
             }
 
@@ -62,8 +63,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                 if (!Running)
                     return 0f;
 
-                float elapsed = Time.time - StartTime;
-                float normalized = Mathf.Clamp01(1f - (elapsed / Duration));
+                float elapsed = Time.time - _startTime;
+                float normalized = Mathf.Clamp01(1f - (elapsed / _duration));
                 if (normalized <= 0f)
                     Running = false;
 
@@ -71,23 +72,23 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             }
         }
 
-        private readonly Dictionary<string, Dictionary<int, NetworkConnectionToClient>> playersInAreas =
+        private readonly Dictionary<string, Dictionary<int, NetworkConnectionToClient>> _playersInAreas =
             new Dictionary<string, Dictionary<int, NetworkConnectionToClient>>();
-        private readonly Dictionary<int, PlayerProgress> participants =
+        private readonly Dictionary<int, PlayerProgress> _participants =
             new Dictionary<int, PlayerProgress>();
 
-        private bool serverQTEActive;
-        private bool localQTEActive;
-        private bool localRoadReady;
-        private bool localInputEnabled;
-        private string currentAreaId;
-        private Coroutine refreshCoroutine;
+        private bool _serverQteActive;
+        private bool _localQteActive;
+        private bool _localRoadReady;
+        private bool _localInputEnabled;
+        private string _currentAreaId;
+        private Coroutine _refreshCoroutine;
         private LocalTimerModel _localTimer;
 
-        public bool IsQTEActive => localQTEActive;
-        public bool IsIndividualMode => qteMode == QTEType.Individual;
-        public bool IsRoadMode => qteMode == QTEType.Road;
-        public bool CanStartQTE => IsIndividualMode || localRoadReady;
+        public bool IsQteActive => _localQteActive;
+        public bool IsIndividualMode => qteMode == QteType.Individual;
+        public bool IsRoadMode => qteMode == QteType.Road;
+        public bool CanStartQte => IsIndividualMode || _localRoadReady;
 
         public event Action<string> QteSucceeded;
         public event Action<string> QteSucceededOnClients;
@@ -104,7 +105,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         public override void OnStartClient()
         {
             base.OnStartClient();
-            if (areaCompleted)
+            if (_areaCompleted)
             {
                 AreaCompletedChanged?.Invoke(true);
             }
@@ -120,7 +121,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
         private void Update()
         {
-            if (isServer && serverQTEActive)
+            if (isServer && _serverQteActive)
             {
                 CheckPlayerDeadlines();
             }
@@ -130,7 +131,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
             TickLocalUI();
 
-            if (!localQTEActive || !localInputEnabled)
+            if (!_localQteActive || !_localInputEnabled)
                 return;
 
             if (Input.GetKeyDown(KeyCode.W))
@@ -145,7 +146,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
         public void TickLocalUI()
         {
-            if (!localQTEActive || !_localTimer.Running)
+            if (!_localQteActive || !_localTimer.Running)
                 return;
 
             ResolveUIView();
@@ -157,7 +158,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (!isClient || string.IsNullOrEmpty(areaId))
                 return;
 
-            currentAreaId = areaId;
+            _currentAreaId = areaId;
             CmdRegisterPlayerInArea(areaId);
         }
 
@@ -166,16 +167,16 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (!isClient || string.IsNullOrEmpty(areaId))
                 return;
 
-            localRoadReady = false;
+            _localRoadReady = false;
             CmdUnregisterPlayerFromArea(areaId);
         }
 
-        public void StartQTE(string areaId)
+        public void StartQte(string areaId)
         {
             if (!isClient || string.IsNullOrEmpty(areaId))
                 return;
 
-            CmdStartQTE(areaId);
+            CmdStartQte(areaId);
         }
 
         private void ResolveUIView()
@@ -201,27 +202,27 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [Command(requiresAuthority = false)]
         private void CmdRegisterPlayerInArea(string areaId, NetworkConnectionToClient sender = null)
         {
-            if (sender == null || qteMode != QTEType.Road)
+            if (sender == null || qteMode != QteType.Road)
                 return;
 
-            if (!playersInAreas.ContainsKey(areaId))
-                playersInAreas.Add(areaId, new Dictionary<int, NetworkConnectionToClient>());
+            if (!_playersInAreas.ContainsKey(areaId))
+                _playersInAreas.Add(areaId, new Dictionary<int, NetworkConnectionToClient>());
 
-            playersInAreas[areaId][sender.connectionId] = sender;
+            _playersInAreas[areaId][sender.connectionId] = sender;
             UpdateAreaReadyState(areaId);
         }
 
         [Command(requiresAuthority = false)]
         private void CmdUnregisterPlayerFromArea(string areaId, NetworkConnectionToClient sender = null)
         {
-            if (sender == null || !playersInAreas.ContainsKey(areaId))
+            if (sender == null || !_playersInAreas.ContainsKey(areaId))
                 return;
 
-            playersInAreas[areaId].Remove(sender.connectionId);
+            _playersInAreas[areaId].Remove(sender.connectionId);
 
-            if (serverQTEActive && participants.ContainsKey(sender.connectionId))
+            if (_serverQteActive && _participants.ContainsKey(sender.connectionId))
             {
-                FinishServerQTE(false);
+                FinishServerQte(false);
                 return;
             }
 
@@ -229,20 +230,20 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         }
 
         [Command(requiresAuthority = false)]
-        private void CmdStartQTE(string areaId, NetworkConnectionToClient sender = null)
+        private void CmdStartQte(string areaId, NetworkConnectionToClient sender = null)
         {
-            if (sender == null || serverQTEActive)
+            if (sender == null || _serverQteActive)
                 return;
 
             List<NetworkConnectionToClient> selectedPlayers = new List<NetworkConnectionToClient>();
 
-            if (qteMode == QTEType.Individual)
+            if (qteMode == QteType.Individual)
             {
                 selectedPlayers.Add(sender);
             }
             else
             {
-                if (!playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
+                if (!_playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
                 {
                     TargetResetInteraction(sender);
                     return;
@@ -266,7 +267,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                 selectedPlayers.AddRange(areaPlayers.Values);
             }
 
-            StartServerQTE(areaId, selectedPlayers);
+            StartServerQte(areaId, selectedPlayers);
         }
 
         [Server]
@@ -284,14 +285,14 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         }
 
         [Server]
-        private void StartServerQTE(string areaId, List<NetworkConnectionToClient> selectedPlayers)
+        private void StartServerQte(string areaId, List<NetworkConnectionToClient> selectedPlayers)
         {
             if (selectedPlayers.Count == 0)
                 return;
 
-            serverQTEActive = true;
-            currentAreaId = areaId;
-            participants.Clear();
+            _serverQteActive = true;
+            _currentAreaId = areaId;
+            _participants.Clear();
 
             foreach (NetworkConnectionToClient connection in selectedPlayers)
             {
@@ -309,8 +310,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                     progress.Sequence.Add(GetRandomKey());
                 }
 
-                participants[connection.connectionId] = progress;
-                TargetStartQTE(connection, areaId);
+                _participants[connection.connectionId] = progress;
+                TargetStartQte(connection, areaId);
                 SendNextPrompt(progress);
             }
         }
@@ -324,7 +325,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (progress.CurrentStep >= progress.Sequence.Count)
             {
                 progress.Completed = true;
-                TargetHideQTE(progress.Connection);
+                TargetHideQte(progress.Connection);
                 return;
             }
 
@@ -340,10 +341,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [Command(requiresAuthority = false)]
         private void CmdSubmitKey(string pressedKey, NetworkConnectionToClient sender = null)
         {
-            if (sender == null || !serverQTEActive)
+            if (sender == null || !_serverQteActive)
                 return;
 
-            if (!participants.TryGetValue(sender.connectionId, out PlayerProgress progress))
+            if (!_participants.TryGetValue(sender.connectionId, out PlayerProgress progress))
                 return;
 
             if (progress.Completed || progress.CurrentStep >= progress.Sequence.Count)
@@ -353,7 +354,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
             if (!string.Equals(pressedKey, expectedKey, StringComparison.OrdinalIgnoreCase))
             {
-                FinishServerQTE(false);
+                FinishServerQte(false);
                 return;
             }
 
@@ -362,7 +363,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             if (progress.CurrentStep >= progress.Sequence.Count)
             {
                 progress.Completed = true;
-                TargetHideQTE(progress.Connection);
+                TargetHideQte(progress.Connection);
                 CheckAllPlayersCompleted();
                 return;
             }
@@ -373,14 +374,14 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [Server]
         private void CheckPlayerDeadlines()
         {
-            foreach (PlayerProgress progress in participants.Values)
+            foreach (PlayerProgress progress in _participants.Values)
             {
                 if (progress.Completed)
                     continue;
 
                 if (Time.time > progress.Deadline)
                 {
-                    FinishServerQTE(false);
+                    FinishServerQte(false);
                     return;
                 }
             }
@@ -389,24 +390,24 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [Server]
         private void CheckAllPlayersCompleted()
         {
-            foreach (PlayerProgress progress in participants.Values)
+            foreach (PlayerProgress progress in _participants.Values)
             {
                 if (!progress.Completed)
                     return;
             }
 
-            FinishServerQTE(true);
+            FinishServerQte(true);
         }
 
         [Server]
-        private void FinishServerQTE(bool success)
+        private void FinishServerQte(bool success)
         {
-            if (!serverQTEActive)
+            if (!_serverQteActive)
                 return;
 
-            serverQTEActive = false;
+            _serverQteActive = false;
 
-            foreach (PlayerProgress progress in participants.Values)
+            foreach (PlayerProgress progress in _participants.Values)
             {
                 if (progress.Connection == null)
                     continue;
@@ -416,30 +417,30 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
             if (success)
             {
-                areaCompleted = true;
+                _areaCompleted = true;
 
-                foreach (PlayerProgress progress in participants.Values)
+                foreach (PlayerProgress progress in _participants.Values)
                 {
                     if (progress.Connection != null)
-                        TargetNotifySuccess(progress.Connection, currentAreaId);
+                        TargetNotifySuccess(progress.Connection, _currentAreaId);
                 }
 
-                RpcNotifyQteSucceededOnClients(currentAreaId);
+                RpcNotifyQteSucceededOnClients(_currentAreaId);
             }
 
-            foreach (PlayerProgress progress in participants.Values)
+            foreach (PlayerProgress progress in _participants.Values)
             {
                 if (progress.Connection != null)
-                    TargetNotifyFinished(progress.Connection, currentAreaId, success);
+                    TargetNotifyFinished(progress.Connection, _currentAreaId, success);
             }
 
-            participants.Clear();
+            _participants.Clear();
 
-            if (refreshCoroutine != null)
-                StopCoroutine(refreshCoroutine);
+            if (_refreshCoroutine != null)
+                StopCoroutine(_refreshCoroutine);
 
-            if (qteMode == QTEType.Road && !areaCompleted)
-                refreshCoroutine = StartCoroutine(RefreshAreaStateAfterResult(currentAreaId));
+            if (qteMode == QteType.Road && !_areaCompleted)
+                _refreshCoroutine = StartCoroutine(RefreshAreaStateAfterResult(_currentAreaId));
         }
 
         [Server]
@@ -448,13 +449,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             yield return new WaitForSeconds(resultDisplayTime);
 
             UpdateAreaReadyState(areaId);
-            refreshCoroutine = null;
+            _refreshCoroutine = null;
         }
 
         [Server]
         private void UpdateAreaReadyState(string areaId)
         {
-            if (!playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
+            if (!_playersInAreas.TryGetValue(areaId, out Dictionary<int, NetworkConnectionToClient> areaPlayers))
                 return;
 
             CleanupDisconnectedPlayers(areaPlayers);
@@ -482,7 +483,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
         private void SubmitLocalKey(KeyCode key)
         {
-            localInputEnabled = false;
+            _localInputEnabled = false;
             _localTimer.Stop();
             CmdSubmitKey(key.ToString());
         }
@@ -490,15 +491,15 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetResetInteraction(NetworkConnectionToClient target)
         {
-            QteFinished?.Invoke(currentAreaId, false);
+            QteFinished?.Invoke(_currentAreaId, false);
         }
 
         [TargetRpc]
-        private void TargetStartQTE(NetworkConnectionToClient target, string areaId)
+        private void TargetStartQte(NetworkConnectionToClient target, string areaId)
         {
-            currentAreaId = areaId;
-            localQTEActive = true;
-            localInputEnabled = false;
+            _currentAreaId = areaId;
+            _localQteActive = true;
+            _localInputEnabled = false;
             _localTimer.Stop();
 
             ResolveUIView();
@@ -508,8 +509,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetShowPrompt(NetworkConnectionToClient target, string letter, float duration)
         {
-            localQTEActive = true;
-            localInputEnabled = true;
+            _localQteActive = true;
+            _localInputEnabled = true;
             _localTimer.Start(duration);
 
             ResolveUIView();
@@ -521,20 +522,20 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         }
 
         [TargetRpc]
-        private void TargetHideQTE(NetworkConnectionToClient target)
+        private void TargetHideQte(NetworkConnectionToClient target)
         {
-            localInputEnabled = false;
+            _localInputEnabled = false;
             _localTimer.Stop();
 
             ResolveUIView();
-            _uiView?.HideQTE();
+            _uiView?.HideQte();
         }
 
         [TargetRpc]
         private void TargetShowResult(NetworkConnectionToClient target, string message)
         {
-            localQTEActive = false;
-            localInputEnabled = false;
+            _localQteActive = false;
+            _localInputEnabled = false;
             _localTimer.Stop();
 
             ResolveUIView();
@@ -544,7 +545,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetShowWaiting(NetworkConnectionToClient target)
         {
-            localRoadReady = false;
+            _localRoadReady = false;
 
             ResolveUIView();
             if (_uiView != null)
@@ -557,7 +558,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetShowReadyToStart(NetworkConnectionToClient target)
         {
-            localRoadReady = true;
+            _localRoadReady = true;
 
             ResolveUIView();
             if (_uiView != null)
@@ -589,16 +590,16 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         {
             base.OnStopServer();
 
-            playersInAreas.Clear();
-            participants.Clear();
-            serverQTEActive = false;
-            areaCompleted = false;
+            _playersInAreas.Clear();
+            _participants.Clear();
+            _serverQteActive = false;
+            _areaCompleted = false;
             _localTimer.Stop();
 
-            if (refreshCoroutine != null)
+            if (_refreshCoroutine != null)
             {
-                StopCoroutine(refreshCoroutine);
-                refreshCoroutine = null;
+                StopCoroutine(_refreshCoroutine);
+                _refreshCoroutine = null;
             }
         }
     }
