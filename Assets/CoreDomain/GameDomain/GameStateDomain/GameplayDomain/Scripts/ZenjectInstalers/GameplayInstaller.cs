@@ -26,6 +26,7 @@ public class GameplayInstaller : MonoInstaller
     [SerializeField] private ItemCatalogSo _itemCatalogSo;
     [SerializeField] private OfferingUiMappingSo _offeringUiMapping;
     [SerializeField] private InGameUIView _inGameUIView;
+    [SerializeField] private StartTutorial _startTutorial;
 
     [Header("Sanidade")]
     [SerializeField] private SanitySettings _sanitySettings;
@@ -76,6 +77,7 @@ public class GameplayInstaller : MonoInstaller
         .AsSingle();
         
         Container.Bind<IInGameUIView>().FromInstance(_inGameUIView).AsSingle();
+        Container.Bind<IStartTutorial>().FromInstance(_startTutorial).AsSingle();
     }
 
     private void BindControllers()

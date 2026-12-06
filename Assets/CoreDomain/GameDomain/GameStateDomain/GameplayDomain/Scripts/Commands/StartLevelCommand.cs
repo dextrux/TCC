@@ -10,6 +10,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands 
         private LoadLevelCommandData _commandData;
         private ILevelCancellationTokenService _levelCancellationTokenService;
         private ILevelScenarioController _levelScenarioController;
+        private IStartTutorial _startTutorial;
 
         private GamePlayInitatorEnterData _enterData;
 
@@ -21,9 +22,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Commands 
         public override void ResolveDependencies() {
             _levelCancellationTokenService = _diContainer.Resolve<ILevelCancellationTokenService>();
             _levelScenarioController = _diContainer.Resolve<ILevelScenarioController>();
+            _startTutorial = _diContainer.Resolve<IStartTutorial>();
         }
 
         public async Awaitable Execute(CancellationTokenSource cancellationTokenSource) {
+            _startTutorial.ShowTutorial();
             //Inserir await para iniciar a fase com algum comando
             //Os NoiseListeners serao registrados pelo GamePlayInitiator apos iniciar a sessao.
         }

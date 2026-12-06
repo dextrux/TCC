@@ -30,9 +30,4 @@ public class StartTutorial : MonoBehaviour, IStartTutorial {
         if (_tutorialsContainer.Length < 0) _index = _tutorialsContainer.Length - 1;
         _tutorialsContainer[_index].SetActive(true);
     }
-
-    private void Awake() {
-        _tutorialsContainer[_index].SetActive(true);
-        _tutorialContainer.SetActive(false);
-    }
 }
