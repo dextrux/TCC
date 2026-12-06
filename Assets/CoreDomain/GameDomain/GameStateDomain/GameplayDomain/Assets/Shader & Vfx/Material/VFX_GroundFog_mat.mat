@@ -25,12 +25,12 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Density: 0.3
+    - _Density: 0.757
     - _EdgeFade: 0.4
     - _LightInfluence: 0
     - _NoiseScale: 2
     m_Colors:
-    - _FogColor: {r: 0.85, g: 0.88, b: 0.92, a: 1}
+    - _FogColor: {r: 0.6603774, g: 0.6603774, b: 0.6603774, a: 1}
     - _Speed1: {r: 0.02, g: 0.01, b: 0, a: 0}
     - _Speed2: {r: -0.015, g: 0.025, b: 0, a: 0}
   m_BuildTextureStacks: []
