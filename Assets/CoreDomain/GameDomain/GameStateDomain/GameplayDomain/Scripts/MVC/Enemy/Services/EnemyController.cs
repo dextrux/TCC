@@ -18,6 +18,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     {
         private const float RepathInterval = 0.2f;
         private const float MinSearchStep = 1.5f;
+        private const int MaxSearchAttempts = 12;
 
         private readonly EnemyConfigurationSo _configuration;
         private readonly EnemyView _view;
@@ -210,7 +211,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             {
                 if (!_model.TickWait(deltaTime)) return;
 
-                // Terminou de olhar aqui vai para outro ponto por perto ou volta a patrulhar
+                // Terminou de olhar aqui: vai para outro ponto por perto ou volta a patrulhar
                 if (!GoToNextSearchPoint()) EnterPatrol();
                 return;
             }
@@ -225,12 +226,35 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             while (_model.TryUseSearchPoint())
             {
-                if (!_view.TryGetRandomPointOnNavMesh(_model.SearchCenter, _configuration.SearchRadius, MinSearchStep, out var point))
+                if (!TryPickSearchPoint(_model.SearchCenter, _configuration.SearchRadius, MinSearchStep, out var point))
                     continue;
 
                 if (_view.SetDestination(point)) return true;
             }
 
+            return false;
+        }
+
+        private bool TryPickSearchPoint(Vector3 center, float radius, float minStep, out Vector3 result)
+        {
+            var minDist = Mathf.Max(0.1f, minStep);
+            var sampleRange = Mathf.Max(_view.SampleDistance, radius * 0.5f);
+
+            for (var i = 0; i < MaxSearchAttempts; i++)
+            {
+                var randomDirection = UnityEngine.Random.insideUnitSphere * radius;
+                randomDirection.y = 0f;
+
+                if (randomDirection.sqrMagnitude < minDist * minDist)
+                    randomDirection = randomDirection.normalized * minDist;
+
+                var candidate = center + randomDirection;
+
+                if (_view.TrySampleNavMeshPosition(candidate, sampleRange, out result))
+                    return true;
+            }
+
+            result = Vector3.zero;
             return false;
         }
 

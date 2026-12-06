@@ -13,7 +13,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent),
         typeof(NetworkIdentity))]
-    
     [RequireComponent(typeof(FieldOfView),
         typeof(NoiseListener))]
     public class EnemyView : NetworkBehaviour
@@ -37,6 +36,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
 
         public NoiseListener NoiseListener => _noiseListener;
         public bool IsMoving => _agent.enabled && _agent.velocity.sqrMagnitude > 0.05f;
+        public float SampleDistance => navMeshSampleDistance;
 
         private void Awake()
         {
@@ -53,8 +53,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             base.OnStartServer();
 
-            if (NavMesh.SamplePosition(transform.position, out var hit, navMeshSampleDistance, NavMesh.AllAreas))
-                transform.position = hit.position;
+            if (TrySampleNavMeshPosition(transform.position, navMeshSampleDistance, out var hitPosition))
+                transform.position = hitPosition;
             else
                 Debug.LogWarning($"[EnemyView] {name} nasceu longe da NavMesh.");
 
@@ -76,10 +76,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public bool SetDestination(Vector3 point)
         {
             if (!_agent.enabled || !_agent.isOnNavMesh) return false;
-            if (!NavMesh.SamplePosition(point, out var hit, navMeshSampleDistance, NavMesh.AllAreas)) return false;
+            if (!TrySampleNavMeshPosition(point, navMeshSampleDistance, out var hitPosition)) return false;
 
             _agent.isStopped = false;
-            return _agent.SetDestination(hit.position);
+            return _agent.SetDestination(hitPosition);
         }
 
         public void StopMoving()
@@ -101,27 +101,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             return _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
         }
 
-        public bool TryGetRandomPointOnNavMesh(Vector3 center, float radius, float minStep, out Vector3 result)
+        public bool TrySampleNavMeshPosition(Vector3 position, float maxDistance, out Vector3 result)
         {
-            const int maxAttempts = 12;
-            var minDist = Mathf.Max(0.1f, minStep);
-            var sampleRange = Mathf.Max(navMeshSampleDistance, radius * 0.5f);
-
-            for (var i = 0; i < maxAttempts; i++)
+            if (NavMesh.SamplePosition(position, out var hit, maxDistance, NavMesh.AllAreas))
             {
-                var randomDirection = Random.insideUnitSphere * radius;
-                randomDirection.y = 0f;
-
-                if (randomDirection.sqrMagnitude < minDist * minDist)
-                    randomDirection = randomDirection.normalized * minDist;
-
-                var candidate = center + randomDirection;
-
-                if (NavMesh.SamplePosition(candidate, out var hit, sampleRange, NavMesh.AllAreas))
-                {
-                    result = hit.position;
-                    return true;
-                }
+                result = hit.position;
+                return true;
             }
 
             result = Vector3.zero;
@@ -134,9 +119,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public float GetPathDistance(Vector3 point)
         {
             if (!_agent.enabled || !_agent.isOnNavMesh) return float.PositiveInfinity;
-            if (!NavMesh.SamplePosition(point, out var hit, navMeshSampleDistance, NavMesh.AllAreas))
+            if (!TrySampleNavMeshPosition(point, navMeshSampleDistance, out var hitPosition))
                 return float.PositiveInfinity;
-            if (!_agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete)
+            if (!_agent.CalculatePath(hitPosition, _path) || _path.status != NavMeshPathStatus.PathComplete)
                 return float.PositiveInfinity;
 
             var corners = _path.corners;
@@ -154,7 +139,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             target = null;
             return _fieldOfView != null && _fieldOfView.TryGetVisibleTarget(out target);
         }
-        
+
         public int GetTargetsInKillRadius(List<Transform> results)
         {
             if (_fieldOfView != null) return _fieldOfView.GetTargetsInKillRadius(results);
