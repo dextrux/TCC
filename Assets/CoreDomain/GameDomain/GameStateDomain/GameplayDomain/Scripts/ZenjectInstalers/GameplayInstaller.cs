@@ -14,7 +14,7 @@ using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.OfferingsUI;
 using CoreDomain.GameDomain.GameStateDomain.GamePlayDomain.Scripts.Services.LevelCancellationToken;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.UI.OfferingsUI;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
-using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Services;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
 using UnityEngine;
 using Zenject;
 

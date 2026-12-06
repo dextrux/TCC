@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.ScriptableObjects;
-using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Services;
 using UnityEngine;
 
-namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Views
+namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem
 {
     public static class HidingZoneRegistry
     {

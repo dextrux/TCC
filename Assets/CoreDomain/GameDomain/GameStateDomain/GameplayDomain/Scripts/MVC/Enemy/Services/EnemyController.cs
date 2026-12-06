@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Services;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject;
@@ -18,8 +19,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     {
         private const float RepathInterval = 0.2f;
         private const float MinSearchStep = 1.5f;
-        private const int MaxSearchAttempts = 12;
-
+        
         private readonly EnemyConfigurationSo _configuration;
         private readonly EnemyView _view;
         private readonly EnemyModel _model;
@@ -226,35 +226,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             while (_model.TryUseSearchPoint())
             {
-                if (!TryPickSearchPoint(_model.SearchCenter, _configuration.SearchRadius, MinSearchStep, out var point))
+                if (!_view.TryGetRandomPointOnNavMesh(_model.SearchCenter, _configuration.SearchRadius, MinSearchStep, out var point))
                     continue;
 
                 if (_view.SetDestination(point)) return true;
             }
 
-            return false;
-        }
-
-        private bool TryPickSearchPoint(Vector3 center, float radius, float minStep, out Vector3 result)
-        {
-            var minDist = Mathf.Max(0.1f, minStep);
-            var sampleRange = Mathf.Max(_view.SampleDistance, radius * 0.5f);
-
-            for (var i = 0; i < MaxSearchAttempts; i++)
-            {
-                var randomDirection = UnityEngine.Random.insideUnitSphere * radius;
-                randomDirection.y = 0f;
-
-                if (randomDirection.sqrMagnitude < minDist * minDist)
-                    randomDirection = randomDirection.normalized * minDist;
-
-                var candidate = center + randomDirection;
-
-                if (_view.TrySampleNavMeshPosition(candidate, sampleRange, out result))
-                    return true;
-            }
-
-            result = Vector3.zero;
             return false;
         }
 

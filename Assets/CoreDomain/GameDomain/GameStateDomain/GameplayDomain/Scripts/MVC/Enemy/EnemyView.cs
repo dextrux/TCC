@@ -48,13 +48,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             // So o servidor usa o agent. Nos clientes o NetworkTransform move o objeto.
             _agent.enabled = false;
         }
-
+        
         public override void OnStartServer()
         {
             base.OnStartServer();
 
-            if (TrySampleNavMeshPosition(transform.position, navMeshSampleDistance, out var hitPosition))
-                transform.position = hitPosition;
+            if (NavMesh.SamplePosition(transform.position, out var hit, navMeshSampleDistance, NavMesh.AllAreas))
+                transform.position = hit.position;
             else
                 Debug.LogWarning($"[EnemyView] {name} nasceu longe da NavMesh.");
 
@@ -76,10 +76,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public bool SetDestination(Vector3 point)
         {
             if (!_agent.enabled || !_agent.isOnNavMesh) return false;
-            if (!TrySampleNavMeshPosition(point, navMeshSampleDistance, out var hitPosition)) return false;
+            if (!NavMesh.SamplePosition(point, out var hit, navMeshSampleDistance, NavMesh.AllAreas)) return false;
 
             _agent.isStopped = false;
-            return _agent.SetDestination(hitPosition);
+            return _agent.SetDestination(hit.position);
         }
 
         public void StopMoving()
@@ -101,15 +101,29 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             return _agent.remainingDistance <= _agent.stoppingDistance + 0.1f;
         }
 
-        public bool TrySampleNavMeshPosition(Vector3 position, float maxDistance, out Vector3 result)
+        /// <summary>
+        /// Investigando perto do ponto de barulho
+        /// </summary>
+        // EnemyView
+        public bool TryGetRandomPointOnNavMesh(Vector3 origin, float radius, float minDistanceFromSelf, out Vector3 point)
         {
-            if (NavMesh.SamplePosition(position, out var hit, maxDistance, NavMesh.AllAreas))
+            for (var attempt = 0; attempt < 8; attempt++)
             {
-                result = hit.position;
+                var offset = Random.insideUnitCircle * radius;
+                var candidate = origin + new Vector3(offset.x, 0f, offset.y);
+
+                if (!NavMesh.SamplePosition(candidate, out var hit, navMeshSampleDistance, NavMesh.AllAreas)) continue;
+
+                // Perto demais de onde ele ja ta nao adianta ir la
+                if ((hit.position - transform.position).sqrMagnitude < minDistanceFromSelf * minDistanceFromSelf) continue;
+                
+                if (float.IsPositiveInfinity(GetPathDistance(hit.position))) continue;
+
+                point = hit.position;
                 return true;
             }
 
-            result = Vector3.zero;
+            point = default;
             return false;
         }
 
@@ -119,9 +133,9 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public float GetPathDistance(Vector3 point)
         {
             if (!_agent.enabled || !_agent.isOnNavMesh) return float.PositiveInfinity;
-            if (!TrySampleNavMeshPosition(point, navMeshSampleDistance, out var hitPosition))
+            if (!NavMesh.SamplePosition(point, out var hit, navMeshSampleDistance, NavMesh.AllAreas))
                 return float.PositiveInfinity;
-            if (!_agent.CalculatePath(hitPosition, _path) || _path.status != NavMeshPathStatus.PathComplete)
+            if (!_agent.CalculatePath(hit.position, _path) || _path.status != NavMeshPathStatus.PathComplete)
                 return float.PositiveInfinity;
 
             var corners = _path.corners;
