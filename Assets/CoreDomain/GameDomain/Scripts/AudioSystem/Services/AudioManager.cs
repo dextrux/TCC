@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Datas;
 using CoreDomain.GameDomain.Scripts.AudioSystem.Interfaces;
@@ -26,24 +27,24 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
             _mixer = mixer;
         }
 
-        public void PlayAtPosition(AudioEvent audioEvent, Vector3 position, float volumeMultiplier = 1f)
+        public void PlayAtPosition(AudioEvent audioEvent, Vector3 position, float volumeMultiplier = 1f, Action onFinished = null)
         {
             if (audioEvent == null) return;
 
             var source = _pool.GetSource();
             _activeSources.Add(source);
-            source.Play(audioEvent, position, volumeMultiplier);
+            source.Play(audioEvent, position, volumeMultiplier, () => OnSourceFinished(source, onFinished));
         }
 
-        public void PlayUI(AudioEvent audioEvent)
+        public void PlayUI(AudioEvent audioEvent, Action onFinished = null)
         {
             if (audioEvent == null) return;
 
             var source = _pool.GetSource();
             _activeSources.Add(source);
-            source.Play2D(audioEvent);
+            source.Play2D(audioEvent, 1f, () => OnSourceFinished(source, onFinished));
         }
-        
+
         public void ReportSignal(AudioSignal audioSignal)
         {
             Debug.Log($"Sinal de audio reportado do game object {audioSignal.Source} na posicao {audioSignal.Position} | volume x{audioSignal.VolumeMultiplier:0.00}");
@@ -79,20 +80,29 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
             _mixer.SetFloat(param, LinearToDecibel(volume));
         }
 
+        // Para so os sons da categoria pedida (antes parava todos, de qualquer categoria)
         public void StopAll(AudioCategory category)
         {
-            for (var i = _activeSources.Count - 1; i >= 0; i--)
-            {
-                var src = _activeSources[i];
-                if (src == null)
-                {
-                    _activeSources.RemoveAt(i);
-                    continue;
-                }
+            var toStop = new List<AudioSourcePooled>();
 
-                src.Stop();
-                _activeSources.RemoveAt(i);
+            foreach (var src in _activeSources)
+            {
+                if (src != null && src.Category == category)
+                    toStop.Add(src);
             }
+
+            // Stop() devolve a fonte ao pool e dispara OnSourceFinished, que a remove de _activeSources
+            foreach (var src in toStop)
+                src.Stop();
+
+            _activeSources.RemoveAll(src => src == null);
+        }
+
+        // Tira a fonte da lista de ativas (antes ela ficava la para sempre) e avisa quem pediu o som
+        private void OnSourceFinished(AudioSourcePooled source, Action onFinished)
+        {
+            _activeSources.Remove(source);
+            onFinished?.Invoke();
         }
 
         private string GetMixerParam(AudioCategory category) => category switch

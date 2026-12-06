@@ -11,10 +11,12 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem
 
         [SerializeField] private AudioSource source;
 
-        private Action<AudioSourcePooled> _onFinished;
+        private Action<AudioSourcePooled> _onFinished;   // devolve ao pool
+        private Action _onPlayFinished;                  // aviso de quem pediu o som
 
         public bool IsPlaying => source != null && source.isPlaying;
         public bool IsFree { get; private set; } = true;
+        public AudioCategory Category { get; private set; }
 
         private void Reset() => source = GetComponent<AudioSource>();
 
@@ -29,11 +31,13 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem
                 ReturnToPool();
         }
 
-        public void Play(AudioEvent audioEvent, Vector3 position, float volumeMultiplier = 1f)
+        public void Play(AudioEvent audioEvent, Vector3 position, float volumeMultiplier = 1f, Action onFinished = null)
         {
             if (audioEvent == null) return;
 
             IsFree = false;
+            Category = audioEvent.Category;
+            _onPlayFinished = onFinished;
             transform.position = position;
 
             ConfigureFor3D(audioEvent);
@@ -41,11 +45,13 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem
             source.Play();
         }
 
-        public void Play2D(AudioEvent audioEvent, float volumeMultiplier = 1f)
+        public void Play2D(AudioEvent audioEvent, float volumeMultiplier = 1f, Action onFinished = null)
         {
             if (audioEvent == null) return;
 
             IsFree = false;
+            Category = audioEvent.Category;
+            _onPlayFinished = onFinished;
 
             source.spatialBlend = 0f;
             ApplyCommonSettings(audioEvent, volumeMultiplier);
@@ -66,7 +72,13 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem
 
             IsFree = true;
             source.clip = null;
+
+            // Limpa antes de avisar: o aviso pode disparar um novo som que reutilize esta mesma fonte
+            var playFinished = _onPlayFinished;
+            _onPlayFinished = null;
+
             _onFinished?.Invoke(this);
+            playFinished?.Invoke();
         }
 
         private void ConfigureFor3D(AudioEvent audioEvent)
