@@ -231,7 +231,7 @@ MonoBehaviour:
   _itemCatalogSo: {fileID: 11400000, guid: 3b00ee8bcba109543a09131abe9a0ffa, type: 2}
   _offeringUiMapping: {fileID: 11400000, guid: 81cda97c4db73ed46a16cc9e81a2b29d, type: 2}
   _inGameUIView: {fileID: 1312012026}
-  _startTutorial: {fileID: 0}
+  _startTutorial: {fileID: 1692003750}
   _sanitySettings: {fileID: 11400000, guid: 7f1afc1238642b64e85d7efffd5ea9a2, type: 2}
 --- !u!4 &221256879
 Transform:
@@ -1629,7 +1629,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameplayAssembly::StartTutorial
   _tutorialContainer: {fileID: 1139630898}
-  _tutorialsContainer: []
+  _tutorialsContainer:
+  - {fileID: 4797390377083916916}
   _nextBtn: {fileID: 1908368665}
   _previousBtn: {fileID: 480989959}
 --- !u!1001 &1846045169
@@ -2134,6 +2135,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1a176768f3182d742ac36e9c641d62d7, type: 3}
+--- !u!1 &4797390377083916916 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4131555619887819480, guid: 1a176768f3182d742ac36e9c641d62d7, type: 3}
+  m_PrefabInstance: {fileID: 4797390377083916915}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

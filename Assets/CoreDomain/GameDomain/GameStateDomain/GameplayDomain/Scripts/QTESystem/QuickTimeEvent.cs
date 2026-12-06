@@ -96,13 +96,11 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         public event Action<string, bool> QteFinished;
 
         private IInGameUIView _uiView;
-        private IInputService _inputService;
 
         [Inject]
-        public void Construct(IInGameUIView uiView, IInputService inputService)
+        public void Construct(IInGameUIView uiView)
         {
             _uiView = uiView;
-            _inputService = inputService;
         }
 
         public override void OnStartClient()
@@ -185,11 +183,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
 
         private void EnterQteInputMode()
         {
-            if (_uiInputLockedByQte || _inputService == null)
+            if (_uiInputLockedByQte)
                 return;
 
             _uiInputLockedByQte = true;
-            _inputService.EnableUIInput();
         }
 
         private void RestorePlayerInputIfNeeded()
@@ -198,7 +195,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                 return;
 
             _uiInputLockedByQte = false;
-            _inputService?.EnablePlayerInput();
         }
 
         private void ResolveUIView()

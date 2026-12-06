@@ -1,5 +1,5 @@
 public interface IStartTutorial
 {
-    void ShowTutorial();
+    void ShowTutorial(IInputService inputService);
     void HideTutorial();
 }

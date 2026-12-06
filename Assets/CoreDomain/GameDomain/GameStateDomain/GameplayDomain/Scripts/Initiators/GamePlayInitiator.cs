@@ -170,8 +170,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator
 
                 _networkService.NotifyGameplayReady();
             }
-
-            _inputService.EnablePlayerInput();
         }
 
         public async Awaitable InitExitPoint(
