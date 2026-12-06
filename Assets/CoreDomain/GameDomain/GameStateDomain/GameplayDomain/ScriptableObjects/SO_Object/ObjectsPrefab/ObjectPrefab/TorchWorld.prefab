@@ -368,7 +368,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6160947563911796686, guid: c2c5d7528cdb6d642833880b1ae56439, type: 3}
       propertyPath: m_Intensity
-      value: 0.96
+      value: 14.33
       objectReference: {fileID: 0}
     - target: {fileID: 6160947563911796686, guid: c2c5d7528cdb6d642833880b1ae56439, type: 3}
       propertyPath: m_Lightmapping
