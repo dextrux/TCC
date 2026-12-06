@@ -1,3 +1,4 @@
+
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         ThrowableObject,
         InventoryObject
     }
-    
+
     [CreateAssetMenu(fileName = "SO_Object_", menuName = "ObjectConfiguration/New Object", order = 0)]
     public class ObjectConfigurationSo : UnityEngine.ScriptableObject
     {
@@ -20,32 +21,33 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         [SerializeField] private ObjectType objectType = ObjectType.InteractObject;
         [SerializeField, Min(1)] private int maxStackSize = 1;
 
-        [Header("Throw Configuration")] 
+        [Header("Throw Configuration")]
         [SerializeField] private float gravity = -9.81f;
         [SerializeField] private float throwForce = 10f;
         [SerializeField] private float throwHeight = 1.6f;
-        
+
         [Header("Interaction Configuration")]
-        [SerializeField] private SoundEntry useSound; //APENAS PARA ITENS QUE FICAM NA MAO (HELDITENS)
+        [SerializeField] private SoundEntry useSound;
         [SerializeField] private bool canBeActivated;
         [SerializeField] private bool deactivatesOnImpact;
         [SerializeField] private string activateAction;
         [SerializeField] private string deactivateAction;
 
-        [Header("Inventory Use")] 
+        [Header("Inventory Use")]
         [SerializeField] private ObjectConfigurationSo requiredItemToActivate;
 
+        [Header("Burn Configuration")]
+        [SerializeField, Min(0f)] private float burnDuration;
+
         [Header("Interaction Requirement")]
-        //Objeto necessario para interagir - chaves, pederneira etc
         [SerializeField] private ObjectConfigurationSo requiredHeldItem;
-        //Som quando falta o item na mao
         [SerializeField] private string blockedAction;
 
-        [Header("Visual Configuration")] 
+        [Header("Visual Configuration")]
         [SerializeField] private ObjectView prefab;
         [SerializeField] private Sprite icon;
         [SerializeField] private GameObject heldPrefab;
-        
+
         public string ObjectName => objectName;
         public int ItemId => itemId;
         public ObjectType ObjectType => objectType;
@@ -59,12 +61,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         public string ActivateAction => activateAction;
         public string DeactivateAction => deactivateAction;
         public ObjectConfigurationSo RequiredItemToActivate => requiredItemToActivate;
+        public float BurnDuration => burnDuration;
         public ObjectConfigurationSo RequiredHeldItem => requiredHeldItem;
         public string BlockedAction => blockedAction;
         public ObjectView Prefab => prefab;
         public Sprite Icon => icon;
         public GameObject HeldPrefab => heldPrefab;
-        
+
 #if UNITY_EDITOR
         private void OnValidate() => GenerateId();
 
@@ -72,13 +75,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Objec
         {
             var path = UnityEditor.AssetDatabase.GetAssetPath(this);
             if (string.IsNullOrEmpty(path)) return;
-            
+
             var guid = UnityEditor.AssetDatabase.AssetPathToGUID(path);
             var generator = int.Parse(guid[..8], System.Globalization.NumberStyles.HexNumber);
-            
-            if(generator == 0) generator = 1;
+
+            if (generator == 0) generator = 1;
             if (itemId == generator) return;
-            
+
             itemId = generator;
             UnityEditor.EditorUtility.SetDirty(this);
         }

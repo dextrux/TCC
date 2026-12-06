@@ -27,6 +27,7 @@ MonoBehaviour:
   activateAction: 
   deactivateAction: 
   requiredItemToActivate: {fileID: 11400000, guid: e0f25f508e0775f48ad3af5c44208833, type: 2}
+  burnDuration: 98
   requiredHeldItem: {fileID: 0}
   blockedAction: 
   prefab: {fileID: 1242232976876601523, guid: c69d2675b997da94b9e63dacdf246aa1, type: 3}

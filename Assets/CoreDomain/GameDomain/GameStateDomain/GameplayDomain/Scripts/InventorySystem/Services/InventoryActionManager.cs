@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.ScriptableObject;
@@ -17,10 +18,12 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
         private readonly IInventoryManager _inventoryManager;
         private readonly IWorldObjectSpawner _worldObjectSpawner;
         private readonly ItemCatalogSo _itemCatalog;
-        
+
         private readonly Dictionary<int, int> _activeHeldItems = new();
 
-        public InventoryActionManager(IInventoryManager inventoryManager, IWorldObjectSpawner worldObjectSpawner,
+        public InventoryActionManager(
+            IInventoryManager inventoryManager,
+            IWorldObjectSpawner worldObjectSpawner,
             ItemCatalogSo itemCatalog)
         {
             _inventoryManager = inventoryManager;
@@ -40,61 +43,99 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Inventory
 
             var inventory = _inventoryManager.GetOrCreateInventory(connectionId);
             var stack = inventory.SelectedStack;
+
             if (stack.IsEmpty()) return false;
 
-            if (!_itemCatalog.TryGet(stack.ItemId, out var config) || config.ObjectType != ObjectType.ThrowableObject)
+            if (!_itemCatalog.TryGet(stack.ItemId, out var config) ||
+                config.ObjectType != ObjectType.ThrowableObject)
                 return false;
 
-            var direction = ThrowAim.GetLaunchDirection(origin, aimPoint, config.ThrowForce, config.Gravity);
+            var direction = ThrowAim.GetLaunchDirection(
+                origin,
+                aimPoint,
+                config.ThrowForce,
+                config.Gravity);
 
             if (!inventory.TryRemoveSelected(1, out _)) return false;
 
-            var controller = _worldObjectSpawner.SpawnObject(config, config.Prefab, origin, Quaternion.LookRotation(direction));
+            var controller = _worldObjectSpawner.SpawnObject(
+                config,
+                config.Prefab,
+                origin,
+                Quaternion.LookRotation(direction));
+
             controller.Throw(origin, direction);
+
             return true;
         }
 
         public bool TryUseSelected(int connectionId, out bool active)
         {
             active = false;
-            
+
             var inventory = _inventoryManager.GetOrCreateInventory(connectionId);
             var stack = inventory.SelectedStack;
-            if(stack.IsEmpty()) return false;
-            
-            if(!_itemCatalog.TryGet(stack.ItemId, out var config) || config.ObjectType != ObjectType.InventoryObject)
+
+            if (stack.IsEmpty()) return false;
+
+            if (!_itemCatalog.TryGet(stack.ItemId, out var config) ||
+                config.ObjectType != ObjectType.InventoryObject)
                 return false;
 
             if (!config.CanBeActivated) return false;
 
-            if (_activeHeldItems.TryGetValue(connectionId, out var activeId) && activeId == stack.ItemId)
+            // Se o mesmo item ja estiver ativo, desativa.
+            if (_activeHeldItems.TryGetValue(connectionId, out var activeId) &&
+                activeId == stack.ItemId)
             {
                 _activeHeldItems.Remove(connectionId);
                 return true;
             }
 
+            // Verifica e consome o item necessario para ativacao, se houver.
             var required = config.RequiredItemToActivate;
-            if (required != null && !inventory.HasItem(required.ItemId))
+
+            if (required != null)
             {
-                LogService.Log($"[InventoryActionService] Item {required.ItemId} not found.");
-                return false;
+                if (!inventory.HasItem(required.ItemId))
+                {
+                    LogService.Log(
+                        $"[InventoryActionService] Item {required.ItemId} not found.");
+
+                    return false;
+                }
+
+                inventory.RemoveItem(required.ItemId);
             }
-            
-            inventory.RemoveItem(required.ItemId);
+
             _activeHeldItems[connectionId] = stack.ItemId;
             active = true;
+
             return true;
         }
 
         public void OnHeldItemChanged(int connectionId, int heldItemId)
         {
-            if(_activeHeldItems.TryGetValue(connectionId, out var activeId) && activeId != heldItemId)
-                _activeHeldItems.Remove(connectionId); 
+            if (_activeHeldItems.TryGetValue(connectionId, out var activeId) &&
+                activeId != heldItemId)
+            {
+                _activeHeldItems.Remove(connectionId);
+            }
+        }
+
+        public void OnHeldItemBurnedOut(int connectionId, int heldItemId)
+        {
+            if (_activeHeldItems.TryGetValue(connectionId, out var activeId) &&
+                activeId == heldItemId)
+            {
+                _activeHeldItems.Remove(connectionId);
+            }
         }
 
         private static bool IsNearPlayer(int connectionId, Vector3 origin)
         {
-            if (!NetworkServer.connections.TryGetValue(connectionId, out var connection) || connection.identity == null)
+            if (!NetworkServer.connections.TryGetValue(connectionId, out var connection) ||
+                connection.identity == null)
                 return true;
 
             return (origin - connection.identity.transform.position).sqrMagnitude

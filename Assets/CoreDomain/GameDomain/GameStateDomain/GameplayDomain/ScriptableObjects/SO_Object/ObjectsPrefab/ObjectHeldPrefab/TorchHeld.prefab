@@ -213,6 +213,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameplayAssembly::TorchSystem
   torchLight: {fileID: 286098252783561555}
   flame: {fileID: 3346086599274368667}
+  burnDuration: 98
 --- !u!1 &8917425187931549837
 GameObject:
   m_ObjectHideFlags: 0

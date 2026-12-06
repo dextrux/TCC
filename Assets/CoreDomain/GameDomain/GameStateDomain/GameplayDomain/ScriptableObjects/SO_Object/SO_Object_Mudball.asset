@@ -17,13 +17,17 @@ MonoBehaviour:
   objectType: 2
   maxStackSize: 999
   gravity: -9.81
-  throwForce: 10
+  throwForce: 30
   throwHeight: 1.6
+  useSound:
+    id: 0
+    loudness: 0
   canBeActivated: 0
   deactivatesOnImpact: 1
   activateAction: 
   deactivateAction: 
   requiredItemToActivate: {fileID: 0}
+  burnDuration: 0
   requiredHeldItem: {fileID: 0}
   blockedAction: 
   prefab: {fileID: 3248138102211220963, guid: 3648d7468c7249e45aa584044b5e15b1, type: 3}

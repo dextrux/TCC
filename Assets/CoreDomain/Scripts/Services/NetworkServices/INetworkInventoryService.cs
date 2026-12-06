@@ -6,6 +6,7 @@ namespace CoreDomain.Scripts.Services.NetworkServices
     public interface INetworkInventoryService
     {
         event Action<int> OfflineHeldItemChanged;
+        event Action<bool> OfflineHeldItemActiveChanged;
         
         void Configure(bool offline, Action<int, int> selectSlot, Action<int, int> scroll, Action<int> removePlayer, Action<int, Vector3, Vector3> throwAction, Action<int> useSelected, Action<int> addPlayer);
 

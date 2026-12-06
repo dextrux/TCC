@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem;
+using CoreDomain.GameDomain.Scripts.AudioSystem;
 using Mirror;
 using UnityEngine;
 using UnityEngine.AI;
@@ -21,7 +22,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         [SerializeField] private Animator animator;
         private static readonly int IdleHash = Animator.StringToHash("Idle");
         private static readonly int WalkHash = Animator.StringToHash("Walk");
-
+        
         [Header("Perception")]
         private FieldOfView _fieldOfView;
         private NoiseListener _noiseListener;

@@ -710,6 +710,8 @@ GameObject:
   - component: {fileID: 8058398813190696053}
   - component: {fileID: -3035308306785181477}
   - component: {fileID: -3235786056653161509}
+  - component: {fileID: 2368511511312157631}
+  - component: {fileID: 5252175502075577875}
   m_Layer: 0
   m_Name: CharacterBlock_TestEnemy
   m_TagString: Untagged
@@ -752,7 +754,7 @@ NavMeshAgent:
   m_StoppingDistance: 0
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
-  m_AutoRepath: 1
+  m_AutoRepath: 0
   m_Height: 2
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
@@ -884,6 +886,49 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Zenject::Zenject.ZenAutoInjecter
   _containerSource: 0
+--- !u!114 &2368511511312157631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5907168067384305480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8c5fa37a67ffcf4c88725b2ff583d21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.AudioEmitter
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  defaultEvent: 7
+  soundOrigin: {fileID: 0}
+--- !u!114 &5252175502075577875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5907168067384305480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3b27bba481c46ee92831474bf4dbbed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.RandomAudioEmitter
+  sounds:
+  - id: 7
+    weight: 0.33
+    cooldown: 7
+  - id: 7
+    weight: 0.33
+    cooldown: 7
+  - id: 7
+    weight: 0.33
+    cooldown: 7
+  intervalRange: {x: 6, y: 20}
+  avoidImmediateRepeat: 1
+  playOnEnable: 1
 --- !u!1 &6403718618601311106
 GameObject:
   m_ObjectHideFlags: 0

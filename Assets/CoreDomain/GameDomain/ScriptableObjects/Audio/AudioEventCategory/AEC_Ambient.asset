@@ -10,9 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5d17ed8226c843799b90a39a72c9b377, type: 3}
-  m_Name: AEC_Example
+  m_Name: AEC_Ambient
   m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.Datas.AudioEventCategoryRegistry
-  categoryName: TestCategory
+  categoryName: AmbientCategory
   entries:
-  - id: 4
-    audioEvent: {fileID: 11400000, guid: ffe89345cab9d5043ac76f25ba1d7b8a, type: 2}
+  - id: 6
+    audioEvent: {fileID: 11400000, guid: 9c4dce11dde6a7c45a28edb1e26f7f8b, type: 2}
+  - id: 6
+    audioEvent: {fileID: 11400000, guid: 8e32445f2e0ed3f488679b5fa0b49b63, type: 2}
+  - id: 6
+    audioEvent: {fileID: 11400000, guid: 5c2a2f87a20409549b48a6135f8f3fcc, type: 2}
+  - id: 6
+    audioEvent: {fileID: 11400000, guid: b79471e5f5e69084cae9268431a09f5c, type: 2}

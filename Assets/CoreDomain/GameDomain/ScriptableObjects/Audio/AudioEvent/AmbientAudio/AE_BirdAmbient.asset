@@ -10,17 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3041ff304552d6e49884a001ca6eebc6, type: 3}
-  m_Name: AE_Example
-  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.AudioSystem.Datas.AudioEvent
-  clips: []
-  category: 0
-  volume: 0.58
+  m_Name: AE_BirdAmbient
+  m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.Datas.AudioEvent
+  clips:
+  - {fileID: 8300000, guid: d61f902eaafae4744bc6b2bed8faf7da, type: 3}
+  - {fileID: 8300000, guid: f5f4bdeb0d1195e45af1a5afd65f5608, type: 3}
+  - {fileID: 8300000, guid: f7fcd0cae7b4fb646afdeddd95325ad6, type: 3}
+  category: 2
+  volume: 1
   spread: 80
   pitchRange: {x: 0.95, y: 1.05}
   loop: 0
   maxLoudness: 15
-  allowedFromClient: 1
-  is3D: 0
+  allowedFromClient: 0
+  is3D: 1
   minDistance: 1
   maxDistance: 30
   rolloffCurve:
