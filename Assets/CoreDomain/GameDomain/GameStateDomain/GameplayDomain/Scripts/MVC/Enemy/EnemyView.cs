@@ -13,7 +13,6 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent),
         typeof(NetworkIdentity))]
-    
     [RequireComponent(typeof(FieldOfView),
         typeof(NoiseListener))]
     public class EnemyView : NetworkBehaviour
@@ -37,6 +36,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
 
         public NoiseListener NoiseListener => _noiseListener;
         public bool IsMoving => _agent.enabled && _agent.velocity.sqrMagnitude > 0.05f;
+        public float SampleDistance => navMeshSampleDistance;
 
         private void Awake()
         {
@@ -48,7 +48,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             // So o servidor usa o agent. Nos clientes o NetworkTransform move o objeto.
             _agent.enabled = false;
         }
-
+        
         public override void OnStartServer()
         {
             base.OnStartServer();
@@ -102,6 +102,32 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         }
 
         /// <summary>
+        /// Investigando perto do ponto de barulho
+        /// </summary>
+        // EnemyView
+        public bool TryGetRandomPointOnNavMesh(Vector3 origin, float radius, float minDistanceFromSelf, out Vector3 point)
+        {
+            for (var attempt = 0; attempt < 8; attempt++)
+            {
+                var offset = Random.insideUnitCircle * radius;
+                var candidate = origin + new Vector3(offset.x, 0f, offset.y);
+
+                if (!NavMesh.SamplePosition(candidate, out var hit, navMeshSampleDistance, NavMesh.AllAreas)) continue;
+
+                // Perto demais de onde ele ja ta nao adianta ir la
+                if ((hit.position - transform.position).sqrMagnitude < minDistanceFromSelf * minDistanceFromSelf) continue;
+                
+                if (float.IsPositiveInfinity(GetPathDistance(hit.position))) continue;
+
+                point = hit.position;
+                return true;
+            }
+
+            point = default;
+            return false;
+        }
+
+        /// <summary>
         /// Distancia a pe ate o ponto, pela NavMesh. Infinito se nao ha caminho completo.
         /// </summary>
         public float GetPathDistance(Vector3 point)
@@ -127,7 +153,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             target = null;
             return _fieldOfView != null && _fieldOfView.TryGetVisibleTarget(out target);
         }
-        
+
         public int GetTargetsInKillRadius(List<Transform> results)
         {
             if (_fieldOfView != null) return _fieldOfView.GetTargetsInKillRadius(results);

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.HidingSystem.Interfaces;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Datas;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.Interface;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject;
@@ -16,7 +18,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
     public class EnemyController : IEnemyController, IFixedUpdatable
     {
         private const float RepathInterval = 0.2f;
-
+        private const float MinSearchStep = 1.5f;
+        
         private readonly EnemyConfigurationSo _configuration;
         private readonly EnemyView _view;
         private readonly EnemyModel _model;
@@ -24,6 +27,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private readonly bool _pingPongPatrol;
         private readonly IUpdateSubscriptionService _updateSubscriptionService;
         private readonly INoiseManager _noiseManager;
+        private readonly IHidingService _hidingService;
 
         private readonly List<Transform> _closeTargets = new();
         private readonly HashSet<Transform> _inKillRange = new();
@@ -38,7 +42,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         public event Action<Transform> PlayerKilled;
 
         public EnemyController(EnemyConfigurationSo configuration, EnemyView view, Vector3[] waypoints, bool pingPongPatrol,
-            IUpdateSubscriptionService updateSubscriptionService, INoiseManager noiseManager)
+            IUpdateSubscriptionService updateSubscriptionService, INoiseManager noiseManager, IHidingService hidingService)
         {
             _configuration = configuration;
             _view = view;
@@ -47,6 +51,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             _model = new EnemyModel();
             _updateSubscriptionService = updateSubscriptionService;
             _noiseManager = noiseManager;
+            _hidingService = hidingService;
         }
 
         public void Setup()
@@ -101,7 +106,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
             if (_scanTimer > 0f) return;
             _scanTimer = _configuration.VisionScanInterval;
 
-            if (_view.TryGetVisibleTarget(out var seen))
+            if (_view.TryGetVisibleTarget(out var seen) && !_hidingService.IsTargetUndetectable(seen, out _))
             {
                 _target = seen;
                 _model.SeeTarget(seen.position);
@@ -134,6 +139,8 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
 
             foreach (var target in _closeTargets.Where(target => _inKillRange.Add(target)))
             {
+                if (!_hidingService.CanKillTarget(target)) continue;
+
                 LogService.Log($"[EnemyController] {_configuration.EnemyName} pegou {target.name}.");
                 PlayerKilled?.Invoke(target);
             }
@@ -167,6 +174,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         private void EnterInvestigate(Vector3 point)
         {
             _model.SetState(EnemyState.Investigate);
+            _model.BeginSearch(point, _configuration.SearchPointCount);
             _view.SetSpeed(_configuration.InvestigateSpeed);
 
             if (!_view.SetDestination(point))
@@ -201,7 +209,10 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
         {
             if (_model.IsWaiting)
             {
-                if (_model.TickWait(deltaTime)) EnterPatrol();
+                if (!_model.TickWait(deltaTime)) return;
+
+                // Terminou de olhar aqui: vai para outro ponto por perto ou volta a patrulhar
+                if (!GoToNextSearchPoint()) EnterPatrol();
                 return;
             }
 
@@ -209,6 +220,19 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
 
             _view.StopMoving();
             _model.StartWaiting(_configuration.InvestigateWaitTime);
+        }
+
+        private bool GoToNextSearchPoint()
+        {
+            while (_model.TryUseSearchPoint())
+            {
+                if (!_view.TryGetRandomPointOnNavMesh(_model.SearchCenter, _configuration.SearchRadius, MinSearchStep, out var point))
+                    continue;
+
+                if (_view.SetDestination(point)) return true;
+            }
+
+            return false;
         }
 
         private void UpdateChase(float deltaTime)
@@ -226,7 +250,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
 
             var destination = _model.IsTargetVisible ? _target.position : _model.LastKnownTargetPosition;
             _view.SetDestination(destination);
-            
+
             _target.TryGetComponent<PlayerSanity>(out var targetSanity);
             targetSanity?.DecreaseSanity();
         }

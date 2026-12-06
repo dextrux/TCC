@@ -314,7 +314,7 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
         }
     }
 
-    public void HideQTE()
+    public void HideQte()
     {
         StopHideQteCoroutine();
 

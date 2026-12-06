@@ -140,7 +140,7 @@ public class IngameUIController : IInGameUIController, IDisposable
             _inputService.EnableUIInput();
 
             _inGameUIView.ShowDisconnectMenu(
-                "Não foi possível iniciar o retorno ao menu.",
+                "N�o foi poss�vel iniciar o retorno ao menu.",
                 ReturnToMenu
             );
         }

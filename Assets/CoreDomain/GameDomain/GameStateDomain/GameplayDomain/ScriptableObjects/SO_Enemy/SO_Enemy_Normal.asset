@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0a1493c958301c4eb6a0d0eb3ef3c98, type: 3}
   m_Name: SO_Enemy_Normal
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy.ScriptableObject.EnemyConfigurationSo
-  enemyName: Padrao
+  enemyName: 
   enemyId: 1066293092
   enemyPrefab: {fileID: -3035308306785181477, guid: e1ced4021e9c8d34ab6f9c4a1252db9b, type: 3}
   patrolSpeed: 2
@@ -22,3 +22,5 @@ MonoBehaviour:
   visionScanInterval: 0.2
   loseTargetTime: 3
   investigateWaitTime: 3
+  _searchPointCount: 3
+  _searchRadius: 6
