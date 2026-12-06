@@ -95,11 +95,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         public event Action<string, bool> QteFinished;
 
         private IInGameUIView _uiView;
+        private IInputService _inputService;
 
         [Inject]
-        public void Construct(IInGameUIView uiView)
+        public void Construct(IInGameUIView uiView, IInputService inputService)
         {
             _uiView = uiView;
+            _inputService = inputService;
         }
 
         public override void OnStartClient()
@@ -175,7 +177,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         {
             if (!isClient || string.IsNullOrEmpty(areaId))
                 return;
-
+            _inputService.EnableUIInput();
             CmdStartQte(areaId);
         }
 
