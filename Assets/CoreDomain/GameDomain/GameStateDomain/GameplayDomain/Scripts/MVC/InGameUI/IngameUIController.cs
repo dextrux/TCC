@@ -54,7 +54,11 @@ public class IngameUIController : IInGameUIController, IDisposable
     }
 
     private void OnKickPlayerClick() {
-        Debug.LogError("KickPlayerClick");
+        if (!Mirror.NetworkServer.activeHost) {
+            return;
+        }
+
+        _networkManager.KickPlayer();
     }
 
     private void OnHelpClick() {
@@ -141,7 +145,7 @@ public class IngameUIController : IInGameUIController, IDisposable
             _inputService.EnableUIInput();
 
             _inGameUIView.ShowDisconnectMenu(
-                "N�o foi poss�vel iniciar o retorno ao menu.",
+                "Não foi possível iniciar o retorno ao menu.",
                 ReturnToMenu
             );
         }
