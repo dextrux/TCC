@@ -1,4 +1,4 @@
-
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -13,6 +13,8 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
     [SerializeField] private TextMeshProUGUI _offerMintQuantity;
     [SerializeField] private TextMeshProUGUI _offerFishQuantity;
     [SerializeField] private TextMeshProUGUI _offerGourdQuantity;
+    [Header("Panels")]
+    [SerializeField] private GameObject _pauseContainer;
 
     [SerializeField] private Image _item1;
     [SerializeField] private Image _item2;
@@ -26,20 +28,79 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
     [Header("QTE - Configuração")]
     [SerializeField] private float _resultDisplayTime = 2f;
 
+    [Header("Botões")]
+    [SerializeField] private Button _unpauseBtn;
+    [SerializeField] private Button _configBtn;
+    [SerializeField] private Button _kickPlayerBtn;
+    [SerializeField] private Button _helpBtn;
+    [SerializeField] private Button _backToMenuBtn;
+    [SerializeField] private Button _exitBtn;
+
+    private Action _onUnpauseClick;
+    private Action _onConfigClick;
+    private Action _onKickPlayerClick;
+    private Action _onHelpClick;
+    private Action _onBackToMenuClick;
+    private Action _onExitClick;
+
     private Coroutine _hideQteCoroutine;
 
-    private void Awake()
-    {
+    public void SetUp(Action onUnpauseClick, Action onConfigClick, Action onKickPLayerClick, Action onHelpClick, Action onBackToMenuClick, Action onExitClick) {
+        _onUnpauseClick = onUnpauseClick;
+        _onConfigClick = onConfigClick;
+        _onKickPlayerClick = onKickPLayerClick;
+        _onHelpClick = onHelpClick;
+        _onBackToMenuClick = onBackToMenuClick;
+        _onExitClick = onExitClick;
+
+        _unpauseBtn.onClick.AddListener(OnUnpauseClick);
+        _configBtn.onClick.AddListener(OnConfigClick);
+        _kickPlayerBtn.onClick.AddListener(OnKickPlayerClick);
+        _helpBtn.onClick.AddListener(OnHelpClick);
+        _backToMenuBtn.onClick.AddListener(OnBackToMenuClick);
+        _exitBtn.onClick.AddListener(OnExitClick);
+
         if (_qtePanel != null)
             _qtePanel.SetActive(false);
 
-        if (_qteTimerSlider != null)
-        {
+        if (_qteTimerSlider != null) {
             _qteTimerSlider.minValue = 0f;
             _qteTimerSlider.maxValue = 1f;
             _qteTimerSlider.value = 1f;
             _qteTimerSlider.gameObject.SetActive(false);
         }
+    }
+
+    private void OnUnpauseClick() {
+        _onUnpauseClick.Invoke();
+    }
+
+    private void OnConfigClick() {
+        _onConfigClick.Invoke();
+    }
+
+    private void OnKickPlayerClick() {
+        _onKickPlayerClick.Invoke();
+    }
+
+    private void OnHelpClick() {
+        _onHelpClick.Invoke();
+    }
+
+    private void OnBackToMenuClick() {
+        _onBackToMenuClick.Invoke();
+    }
+
+    private void OnExitClick() {
+        _onExitClick.Invoke();
+    }
+
+    public void ShowPauseMenu() {
+        _pauseContainer.SetActive(true);
+    }
+
+    public void HidePauseMenu() {
+        _pauseContainer.SetActive(false);
     }
 
     public void SetImageItem1(bool hasItem)

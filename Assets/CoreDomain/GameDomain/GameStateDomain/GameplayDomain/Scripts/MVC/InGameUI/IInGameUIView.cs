@@ -1,6 +1,9 @@
 
+using System;
+
 public interface IInGameUIView
 {
+    public void SetUp(Action onUnpauseClick, Action onConfigClick, Action onKickPLayerClick, Action onHelpClick, Action onBackToMenuClick, Action onExitClick);
     public void UpdateSanityText(int newQuantity);
     public void UpdateNoiseText(int newQuantity);
     public void UpdateCoffeText(int newQuantity);
@@ -11,6 +14,9 @@ public interface IInGameUIView
     public void SetImageItem1(bool hasItem);
     public void SetImageItem2(bool hasItem);
     public void SetImageItem3(bool hasItem);
+
+    public void ShowPauseMenu();
+    public void HidePauseMenu();
 
     // QTE
     public void ShowInteractionPrompt();

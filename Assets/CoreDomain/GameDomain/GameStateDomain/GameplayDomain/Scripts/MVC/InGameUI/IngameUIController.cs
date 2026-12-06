@@ -1,8 +1,65 @@
-public class IngameUIController: IInGameUIController {
-    public IInGameUIView _inGameUIView;
+using CoreDomain.GameDomain.Scripts.States.LobbyState;
+using CoreDomain.Scripts.Services.StateMachineService;
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
-    public IngameUIController(IInGameUIView inGameUIView) {
+public class IngameUIController : IInGameUIController {
+    public IInGameUIView _inGameUIView;
+    private readonly LobbyState.Factory _lobbyStateFactory;
+    private readonly IStateMachineService _stateMachineService;
+    private readonly IInputService _inputService;
+
+    public IngameUIController(IInGameUIView inGameUIView, LobbyState.Factory lobbyStateFactory, IStateMachineService stateMachineService, IInputService inputService) {
         _inGameUIView = inGameUIView;
+        _lobbyStateFactory = lobbyStateFactory;
+        _stateMachineService = stateMachineService;
+        _inputService = inputService;
+        _inGameUIView.SetUp(OnUnpauseClick, OnConfigClick, OnKickPlayerClick, OnHelpClick, OnBackToMenuClick, OnExitClick);
+        _inputService.Subscribe(_inputService.InputActions.Player.Pause, OnPausePress);
+    }
+
+    private void OnPausePress(InputAction.CallbackContext context) {
+        if (context.started) {
+            _inputService.EnableUIInput();
+            _inGameUIView.ShowPauseMenu();
+        }
+    }
+
+    private void OnUnpauseClick() {
+        _inputService.EnablePlayerInput();
+        _inGameUIView.HidePauseMenu();
+        Debug.LogError("UnPauseClick");
+
+    }
+
+    private void OnConfigClick() {
+        Debug.LogError("ConfigClick");
+
+    }
+
+    private void OnKickPlayerClick() {
+        Debug.LogError("KickPlayerClick");
+    }
+
+    private void OnHelpClick() {
+        Debug.LogError("HelpClick");
+
+    }
+
+    private void OnBackToMenuClick() {
+        Debug.LogError("BackToMenuClick");
+        LobbyInitiatorEnterData enterData = new LobbyInitiatorEnterData();
+
+        _stateMachineService.SwitchState(_lobbyStateFactory.Create(enterData));
+    }
+
+    private void OnExitClick() {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
     }
 
     public void SetItem1(bool hasItem) {
