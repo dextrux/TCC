@@ -27,7 +27,7 @@ Material:
     m_Floats:
     - _Ambient: 1.185
     - _BaseWidth: 0.206
-    - _Density: 10
+    - _Density: 0.66
     - _FireGlowHeight: 0.5
     - _Lean: 1
     - _LightIntensity: 5.66
@@ -41,7 +41,7 @@ Material:
     - _TopWidth: 1
     - _Turbulence: 1
     m_Colors:
-    - _Color: {r: 0.98742133, g: 0.98742133, b: 0.98742133, a: 1}
-    - _FireColor: {r: 2.6415095, g: 0.9243327, b: 0.058145996, a: 1}
+    - _Color: {r: 0.98742133, g: 0.98742133, b: 0.98742133, a: 0.19215687}
+    - _FireColor: {r: 0.35488, g: 0.35488, b: 0.35488, a: 0.09411765}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
