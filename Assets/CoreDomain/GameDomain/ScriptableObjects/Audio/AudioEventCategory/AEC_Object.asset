@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: AEC_Object
   m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.Datas.AudioEventCategoryRegistry
   categoryName: ObjectCategory
-  entries: []
+  entries:
+  - id: 4
+    audioEvent: {fileID: 11400000, guid: 74beb19b466bbad4e82737358da796cc, type: 2}

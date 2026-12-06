@@ -251,6 +251,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameplayAssembly::TorchSystem
   torchLight: {fileID: 286098252783561555}
   flame: {fileID: 3346086599274368667}
+  burnDuration: 98
 --- !u!114 &8293367209792134557
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,10 +280,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem.InteractableSoundEmitter
   sounds:
   - actionName: active
-    sound:
-      id: 4
-      loudness: 6
-  - actionName: deactive
     sound:
       id: 4
       loudness: 6

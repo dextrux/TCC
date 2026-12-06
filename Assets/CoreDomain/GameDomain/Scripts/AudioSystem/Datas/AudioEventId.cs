@@ -9,6 +9,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
         Torch,
         InteractWithObject,
         Ambient,
+        Enemy,
         Test
     }
 }

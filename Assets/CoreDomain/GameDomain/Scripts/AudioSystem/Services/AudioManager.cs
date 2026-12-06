@@ -47,7 +47,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
 
         public void ReportSignal(AudioSignal audioSignal)
         {
-            Debug.Log($"Sinal de audio reportado do game object {audioSignal.Source} na posicao {audioSignal.Position} | volume x{audioSignal.VolumeMultiplier:0.00}");
+           //Debug.Log($"Sinal de audio reportado do game object {audioSignal.Source} na posicao {audioSignal.Position} | volume x{audioSignal.VolumeMultiplier:0.00}");
 
             var audioEvent = _registry.GetById(audioSignal.Id);
             if (audioEvent == null)

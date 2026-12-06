@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3041ff304552d6e49884a001ca6eebc6, type: 3}
-  m_Name: AE_Fire
+  m_Name: AE_FireObject
   m_EditorClassIdentifier: GameDomain::CoreDomain.GameDomain.Scripts.AudioSystem.Datas.AudioEvent
   clips:
   - {fileID: 8300000, guid: 7b76db94c8bf0834a9f886c71951068d, type: 3}
@@ -18,7 +18,7 @@ MonoBehaviour:
   volume: 1
   spread: 80
   pitchRange: {x: 0.95, y: 1.05}
-  loop: 0
+  loop: 1
   maxLoudness: 15
   allowedFromClient: 0
   is3D: 1

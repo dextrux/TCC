@@ -38,7 +38,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSyst
                 Debug.LogWarning($"[InteractableSoundEmitter] Acao '{actionName}' nao configurada em {name}.");
                 return;
             }
-
+            
             _soundEmitter.EmitSound(sound.id, sound.loudness);
         }
     }
