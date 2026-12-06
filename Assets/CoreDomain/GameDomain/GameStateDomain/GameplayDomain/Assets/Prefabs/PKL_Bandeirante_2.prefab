@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &971672827492646600
+--- !u!1 &7632777839936129575
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7864184849873138248}
-  - component: {fileID: 376545675875701597}
-  - component: {fileID: 6954669652565355865}
+  - component: {fileID: 3255526743423027654}
+  - component: {fileID: 2015330650965645607}
+  - component: {fileID: 6993648633837323838}
   m_Layer: 0
   m_Name: PKL_Bandeirante_2
   m_TagString: Untagged
@@ -18,36 +18,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7864184849873138248
+--- !u!4 &3255526743423027654
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 971672827492646600}
+  m_GameObject: {fileID: 7632777839936129575}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: 0, z: -0, w: 0.7071067}
-  m_LocalPosition: {x: 3.181, y: 0, z: 0}
+  m_LocalPosition: {x: 3.21, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &376545675875701597
+--- !u!33 &2015330650965645607
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 971672827492646600}
+  m_GameObject: {fileID: 7632777839936129575}
   m_Mesh: {fileID: 6876939288810558864, guid: 96d3eb49ec2a20d40ac620787a4e5eb0, type: 3}
---- !u!23 &6954669652565355865
+--- !u!23 &6993648633837323838
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 971672827492646600}
+  m_GameObject: {fileID: 7632777839936129575}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
