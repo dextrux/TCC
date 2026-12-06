@@ -378,6 +378,7 @@ GameObject:
   - component: {fileID: 3072711459159369771}
   - component: {fileID: 1625396846619678839}
   - component: {fileID: 8382732871337802675}
+  - component: {fileID: 5323066906460316431}
   m_Layer: 0
   m_Name: Neblina Local
   m_TagString: Untagged
@@ -394,7 +395,7 @@ Transform:
   m_GameObject: {fileID: 1914214663898654219}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.295658, y: 1.9679999, z: -3.6977692}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 15.1, y: 2.84, z: 15.1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -473,6 +474,22 @@ MonoBehaviour:
   thickness: 1.42
   softness: 0.6
   keepUpright: 1
+--- !u!114 &5323066906460316431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1914214663898654219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41cb3264d60c5394e918498fde30ad18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::LocalPlayerOnly
+  ownerCamera: {fileID: 0}
+  cameraAnchor: {fileID: 8180618646474346611}
+  targets: []
+  extraObjects: []
 --- !u!1 &2590008524327934248
 GameObject:
   m_ObjectHideFlags: 0
