@@ -2,6 +2,7 @@ using System;
 using CoreDomain.GameDomain.Scripts.States.LobbyState;
 using CoreDomain.Scripts.Services.StateMachineService;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class IngameUIController : IInGameUIController, IDisposable
 {
@@ -9,9 +10,14 @@ public class IngameUIController : IInGameUIController, IDisposable
     private readonly LobbyState.Factory _lobbyStateFactory;
     private readonly IStateMachineService _stateMachineService;
     private readonly IInputService _inputService;
+    private readonly EOSMirrorNetworkManager _networkManager;
+    private readonly IGameplayController _gameplayController;
+
+    private bool _disconnectMenuOpen;
+    private bool _returningToMenu;
 
     public IngameUIController(IInGameUIView inGameUIView, LobbyState.Factory lobbyStateFactory, IStateMachineService stateMachineService, IInputService inputService, EOSMirrorNetworkManager networkManager,
-        IGameplayController gameplayController, IInputService inputService,) {
+        IGameplayController gameplayController) {
         _inGameUIView = inGameUIView;
         _lobbyStateFactory = lobbyStateFactory;
         _stateMachineService = stateMachineService;
