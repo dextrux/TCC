@@ -159,7 +159,7 @@ public class MirrorPlayerView : NetworkBehaviour, IMirrorPlayerView {
         float inputY = Mathf.Clamp(cameraInput.y, -maxCameraInputPerMessage, maxCameraInputPerMessage);
 
         _yaw = Mathf.Repeat(_yaw + inputX * cameraSensitivity, 360f);
-        _pitch = Mathf.Clamp(_pitch - inputY, minPitch, maxPitch);
+        _pitch = Mathf.Clamp(_pitch - inputY * cameraSensitivity, minPitch, maxPitch);
 
         transform.rotation = Quaternion.Euler(0f, _yaw, 0f);
 
