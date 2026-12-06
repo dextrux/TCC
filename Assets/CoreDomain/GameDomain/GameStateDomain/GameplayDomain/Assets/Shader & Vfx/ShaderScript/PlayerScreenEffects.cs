@@ -63,6 +63,22 @@ public class PlayerScreenEffects : MonoBehaviour
     private int watcherCount;
 
     public Transform PlayerRoot => playerRoot;
+
+    /// <summary>O efeito da camera do jogador local (o ultimo ligado). Ex.: PlayerScreenEffects.Local?.TakeHit(1f);</summary>
+    public static PlayerScreenEffects Local { get; private set; }
+
+    /// <summary>Coloca (ou reaproveita) o efeito numa camera criada durante o jogo e liga ao jogador.</summary>
+    public static PlayerScreenEffects Attach(Camera camera, Transform player, bool debugKeys = false)
+    {
+        if (camera == null) return null;
+        if (!camera.TryGetComponent(out PlayerScreenEffects fx)) fx = camera.gameObject.AddComponent<PlayerScreenEffects>();
+        fx.SetPlayerRoot(player);
+        fx.debugKeys = debugKeys;
+        return fx;
+    }
+
+    public void SetPlayerRoot(Transform root) { if (root != null) playerRoot = root; }
+    public void SetDebugKeys(bool on) => debugKeys = on;
     public bool IsDying => dying;
     public bool IsDead => deathFinished;
     public Camera Camera => cam;
@@ -120,7 +136,16 @@ public class PlayerScreenEffects : MonoBehaviour
         }
     }
 
-    void OnEnable() => EnsureHook();
+    void OnEnable()
+    {
+        EnsureHook();
+        Local = this;
+    }
+
+    void OnDisable()
+    {
+        if (Local == this) Local = null;
+    }
 
     void Update()
     {

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: -7143939957202922420}
   - component: {fileID: -6933468644823857674}
   - component: {fileID: 4365406644597559139}
+  - component: {fileID: 7766238867846206084}
   m_Layer: 9
   m_Name: PlayerView
   m_TagString: Untagged
@@ -334,6 +335,22 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+--- !u!114 &7766238867846206084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948410552570829733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f8c98f65d2a4624180fac4efcb1d727, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScreenEffectsBinder
+  specificCamera: {fileID: 0}
+  useMainCameraIfNoneInside: 1
+  onlyLocalPlayer: 1
+  debugKeys: 1
 --- !u!1 &1281289477717358962
 GameObject:
   m_ObjectHideFlags: 0
