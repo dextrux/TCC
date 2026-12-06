@@ -19,6 +19,9 @@ MonoBehaviour:
   gravity: -9.81
   throwForce: 10
   throwHeight: 1.6
+  useSound:
+    id: 0
+    loudness: 0
   canBeActivated: 1
   deactivatesOnImpact: 0
   activateAction: active

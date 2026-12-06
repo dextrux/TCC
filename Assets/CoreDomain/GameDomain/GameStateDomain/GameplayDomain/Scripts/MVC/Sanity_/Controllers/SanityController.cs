@@ -1,4 +1,3 @@
-
 using System;
 using CoreDomain.Scripts.Services.UpdateService;
 using UnityEngine;
@@ -26,6 +25,8 @@ public class SanityController : IUpdatable, IDisposable
 
     public void Setup()
     {
+        _view.ServerSetMaxSanity(_model.MaxSanity);
+
         _view.ServerUpdateSanity(
             _model.CurrentSanity,
             _model.IsCrazy

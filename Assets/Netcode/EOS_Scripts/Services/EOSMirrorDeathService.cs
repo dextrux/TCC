@@ -2,6 +2,7 @@ using System;
 using CoreDomain.Scripts.Services.NetworkServices;
 using Mirror;
 using Netcode.EOS_Scripts.Messages;
+using UnityEngine;
 
 namespace Netcode.EOS_Scripts.Services
 {
@@ -24,6 +25,7 @@ namespace Netcode.EOS_Scripts.Services
             if (!NetworkClient.active || _clientHandlerRegistered) return;
 
             NetworkClient.RegisterHandler<GameOverMessage>(OnGameOverMessage);
+            Debug.Log($"[Death] TriggerGameOver triggered={_gameOverTriggered} offline={_offline} serverActive={NetworkServer.active}");
             _clientHandlerRegistered = true;
         }
 
@@ -55,6 +57,9 @@ namespace Netcode.EOS_Scripts.Services
             NetworkServer.SendToAll(new GameOverMessage { KilledConnectionId = killedConnectionId });
         }
 
-        private void OnGameOverMessage(GameOverMessage message) => GameOver?.Invoke(message.KilledConnectionId);
+        private void OnGameOverMessage(GameOverMessage message) 
+        {
+            GameOver?.Invoke(message.KilledConnectionId);
+        }
     }
 }
