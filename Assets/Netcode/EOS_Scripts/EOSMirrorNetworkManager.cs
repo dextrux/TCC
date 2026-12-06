@@ -22,6 +22,7 @@ public class EOSMirrorNetworkManager : NetworkManager
     private bool _playerRequested;
     private bool _clientStartGamePending;
     private bool _suppressDisconnectMenu;
+    private NetworkConnectionToClient _kickedConnection;
 
     public event Action<string> GameplayDisconnected;
 
@@ -51,6 +52,7 @@ public class EOSMirrorNetworkManager : NetworkManager
         _serverGameplayReady = false;
         _serverLobbyGameStarted = false;
         _suppressDisconnectMenu = false;
+        _kickedConnection = null;
         _pendingPlayers.Clear();
 
         _networkQuickTimeEventService?.SetUp();
@@ -67,6 +69,7 @@ public class EOSMirrorNetworkManager : NetworkManager
     {
         _serverGameplayReady = false;
         _serverLobbyGameStarted = false;
+        _kickedConnection = null;
         _pendingPlayers.Clear();
 
         _networkSoundService?.StopServer();
@@ -251,6 +254,44 @@ public class EOSMirrorNetworkManager : NetworkManager
     public void SuppressDisconnectMenu()
     {
         _suppressDisconnectMenu = true;
+    }
+
+    public void KickPlayer()
+    {
+        if (!NetworkServer.activeHost || _kickedConnection != null)
+        {
+            return;
+        }
+
+        foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
+        {
+            if (connection == null || connection == NetworkServer.localConnection || !connection.isAuthenticated)
+            {
+                continue;
+            }
+
+            _kickedConnection = connection;
+
+            connection.Send(new PlayerConnectionNotificationMessage
+            {
+                Message = "Você foi expulso da partida pelo host."
+            });
+
+            StartCoroutine(DisconnectKickedPlayer(connection));
+            return;
+        }
+    }
+
+    private System.Collections.IEnumerator DisconnectKickedPlayer(NetworkConnectionToClient connection)
+    {
+        yield return new WaitForSecondsRealtime(2f);
+
+        if (NetworkServer.active &&
+            NetworkServer.connections.TryGetValue(connection.connectionId, out NetworkConnectionToClient currentConnection) &&
+            currentConnection == connection)
+        {
+            connection.Disconnect();
+        }
     }
 
     public override void OnServerAddPlayer(NetworkConnectionToClient connection)
@@ -584,7 +625,15 @@ public class EOSMirrorNetworkManager : NetworkManager
             return;
         }
 
+        bool wasKicked = connection == _kickedConnection;
+
+        if (wasKicked)
+        {
+            _kickedConnection = null;
+        }
+
         bool clientDisconnected = !_suppressDisconnectMenu &&
+                                  !wasKicked &&
                                   _serverGameplayReady &&
                                   _serverLobbyGameStarted &&
                                   connection != NetworkServer.localConnection;
@@ -616,6 +665,14 @@ public class EOSMirrorNetworkManager : NetworkManager
 
     private void OnPlayerConnectionNotificationMessage(PlayerConnectionNotificationMessage message)
     {
+        if (message.Message == "Você foi expulso da partida pelo host.")
+        {
+            _suppressDisconnectMenu = true;
+            GameplayDisconnected?.Invoke(message.Message);
+            NetworkClient.Disconnect();
+            return;
+        }
+
         ConnectionNotificationUI notificationUI = FindFirstObjectByType<ConnectionNotificationUI>();
 
         if (notificationUI != null)

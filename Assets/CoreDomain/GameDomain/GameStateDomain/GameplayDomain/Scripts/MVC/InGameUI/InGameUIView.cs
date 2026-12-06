@@ -64,6 +64,7 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
         _unpauseBtn.onClick.AddListener(OnUnpauseClick);
         _configBtn.onClick.AddListener(OnConfigClick);
         _kickPlayerBtn.onClick.AddListener(OnKickPlayerClick);
+        _kickPlayerBtn.gameObject.SetActive(Mirror.NetworkServer.activeHost);
         _helpBtn.onClick.AddListener(OnHelpClick);
         _backToMenuBtn.onClick.AddListener(OnBackToMenuClick);
         _exitBtn.onClick.AddListener(OnExitClick);
@@ -112,6 +113,7 @@ public class InGameUIView : MonoBehaviour, IInGameUIView
     }
 
     public void ShowPauseMenu() {
+        _kickPlayerBtn.gameObject.SetActive(Mirror.NetworkServer.activeHost);
         _pauseContainer.SetActive(true);
     }
 
