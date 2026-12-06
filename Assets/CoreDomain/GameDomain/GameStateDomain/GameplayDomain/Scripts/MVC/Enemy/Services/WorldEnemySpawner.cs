@@ -72,7 +72,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.MVC.Enemy
                 _updateSubscriptionService,
                 _noiseManager,
                 _hidingService);
-
+            
             controller.PlayerKilled += player => PlayerKilled?.Invoke(controller, player);
             controller.Setup();
             _controllers.Add(spawnPoint, controller);

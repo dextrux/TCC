@@ -990,6 +990,7 @@ GameObject:
   - component: {fileID: 1027420721}
   - component: {fileID: 1027420720}
   - component: {fileID: 1027420719}
+  - component: {fileID: 1027420723}
   m_Layer: 0
   m_Name: TempCamera
   m_TagString: MainCamera
@@ -1115,6 +1116,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1027420723
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1027420718}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ece51f2901e7445ab60da3685d6b5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
+  ShowDebugText: 0
+  ShowCameraFrustum: 1
+  IgnoreTimeScale: 0
+  WorldUpOverride: {fileID: 0}
+  ChannelMask: -1
+  UpdateMethod: 2
+  BlendUpdateMethod: 1
+  LensModeOverride:
+    Enabled: 0
+    DefaultMode: 2
+  DefaultBlend:
+    Style: 1
+    Time: 2
+    CustomCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  CustomBlends: {fileID: 0}
 --- !u!1 &1095647287
 GameObject:
   m_ObjectHideFlags: 0
@@ -1562,7 +1595,24 @@ MonoBehaviour:
   playerPrefab: {fileID: 948410552570829733, guid: 5c3353d97b8e09744b572e86a1602dc5, type: 3}
   autoCreatePlayer: 0
   playerSpawnMethod: 1
-  spawnPrefabs: []
+  spawnPrefabs:
+  - {fileID: 5907168067384305480, guid: e1ced4021e9c8d34ab6f9c4a1252db9b, type: 3}
+  - {fileID: 2535774835768199680, guid: f3a89ed3fb9326f47a0c0a72568fdb24, type: 3}
+  - {fileID: 4953785492996611180, guid: 1d1ed777d2124f548a62a70215bc4904, type: 3}
+  - {fileID: 4544050865860354802, guid: 9b145e0a4c188744791f4737a372f5db, type: 3}
+  - {fileID: 1788412663988048384, guid: 5539edb30a8419b41938fbec5681a9df, type: 3}
+  - {fileID: 851460086002158032, guid: b1931422fb2970d47b2515138d97e34e, type: 3}
+  - {fileID: 4594121756430815185, guid: d77c88d30bb7ff7469664648cc3e63b4, type: 3}
+  - {fileID: 1942712368091692057, guid: c4368d70e0305e74399af62565a03e0d, type: 3}
+  - {fileID: 1524357004086028207, guid: 2bb0a8fec0f22714d8587c38c8497bd7, type: 3}
+  - {fileID: 3348629583725472202, guid: abc340941d49043418c6bdeb5b11d408, type: 3}
+  - {fileID: 1687505681286824798, guid: 3648d7468c7249e45aa584044b5e15b1, type: 3}
+  - {fileID: 1805218634515865951, guid: c32a3c974291ee14fb96ed5b0455ad67, type: 3}
+  - {fileID: 5413515879615762971, guid: e707d37275e35cf49902d88a38944e5c, type: 3}
+  - {fileID: 8047972448840069402, guid: 4c9dffd24b6d2d44aa134134dc0f65bd, type: 3}
+  - {fileID: 4628034776821775013, guid: 7c0180124f5736f43830921a23306aee, type: 3}
+  - {fileID: 4761637131549221298, guid: c69d2675b997da94b9e63dacdf246aa1, type: 3}
+  - {fileID: 7123269728430021914, guid: 88997829402a95a4aa630392373b64c0, type: 3}
   snapshotSettings:
     bufferTimeMultiplier: 2
     bufferLimit: 32

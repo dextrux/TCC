@@ -81,6 +81,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         private bool _localQteActive;
         private bool _localRoadReady;
         private bool _localInputEnabled;
+        private bool _uiInputLockedByQte;
         private string _currentAreaId;
         private Coroutine _refreshCoroutine;
         private LocalTimerModel _localTimer;
@@ -95,11 +96,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         public event Action<string, bool> QteFinished;
 
         private IInGameUIView _uiView;
+        private IInputService _inputService;
 
         [Inject]
-        public void Construct(IInGameUIView uiView)
+        public void Construct(IInGameUIView uiView, IInputService inputService)
         {
             _uiView = uiView;
+            _inputService = inputService;
         }
 
         public override void OnStartClient()
@@ -168,6 +171,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
                 return;
 
             _localRoadReady = false;
+            RestorePlayerInputIfNeeded();
             CmdUnregisterPlayerFromArea(areaId);
         }
 
@@ -179,12 +183,30 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             CmdStartQte(areaId);
         }
 
+        private void EnterQteInputMode()
+        {
+            if (_uiInputLockedByQte || _inputService == null)
+                return;
+
+            _uiInputLockedByQte = true;
+            _inputService.EnableUIInput();
+        }
+
+        private void RestorePlayerInputIfNeeded()
+        {
+            if (!_uiInputLockedByQte)
+                return;
+
+            _uiInputLockedByQte = false;
+            _inputService?.EnablePlayerInput();
+        }
+
         private void ResolveUIView()
         {
             if (_uiView != null)
                 return;
 
-            _uiView = FindAnyObjectByType<InGameUIView>();
+            _uiView = FindAnyObjectByType<InGameUIView>(FindObjectsInactive.Exclude);
         }
 
         public void ShowInteractionPrompt()
@@ -491,6 +513,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetResetInteraction(NetworkConnectionToClient target)
         {
+            RestorePlayerInputIfNeeded();
             QteFinished?.Invoke(_currentAreaId, false);
         }
 
@@ -502,6 +525,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
             _localInputEnabled = false;
             _localTimer.Stop();
 
+            EnterQteInputMode();
             ResolveUIView();
             _uiView?.HideInteractionPrompt();
         }
@@ -583,7 +607,13 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.QTESystem
         [TargetRpc]
         private void TargetNotifyFinished(NetworkConnectionToClient target, string areaId, bool success)
         {
+            RestorePlayerInputIfNeeded();
             QteFinished?.Invoke(areaId, success);
+        }
+
+        private void OnDisable()
+        {
+            RestorePlayerInputIfNeeded();
         }
 
         public override void OnStopServer()

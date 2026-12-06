@@ -1,4 +1,3 @@
-
 using Mirror;
 using System;
 using UnityEngine;
@@ -6,6 +5,9 @@ using Zenject;
 
 public class SanityPlayerView : NetworkBehaviour
 {
+    [SyncVar]
+    private float _maxSanity = 100f;
+
     [SyncVar(hook = nameof(OnSanityChanged))]
     private float _currentSanity = 100f;
 
@@ -16,7 +18,11 @@ public class SanityPlayerView : NetworkBehaviour
     private SanityController _controller;
 
     public float CurrentSanity => _currentSanity;
+    public float MaxSanity => _maxSanity;
     public bool IsCrazy => _isCrazy;
+
+    /// <summary>Sanidade = 0 (sem sanidade) a 1 (cheia).</summary>
+    public float NormalizedSanity => _maxSanity > 0f ? Mathf.Clamp01(_currentSanity / _maxSanity) : 0f;
 
     public event Action<float> SanityChanged;
     public event Action<bool> CrazyStateChanged;
@@ -53,6 +59,12 @@ public class SanityPlayerView : NetworkBehaviour
     }
 
     [Server]
+    public void ServerSetMaxSanity(float value)
+    {
+        _maxSanity = Mathf.Max(1f, value);
+    }
+
+    [Server]
     public void ServerUpdateSanity(float value, bool isCrazy)
     {
         _currentSanity = value;
@@ -68,7 +80,6 @@ public class SanityPlayerView : NetworkBehaviour
     {
         CrazyStateChanged?.Invoke(newValue);
     }
-
     
     private void OnGUI()
     {
@@ -85,6 +96,4 @@ public class SanityPlayerView : NetworkBehaviour
             $"Sanidade atual: {_currentSanity:0.0}"
         );
     }
-
-
 }
