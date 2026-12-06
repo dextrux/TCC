@@ -1,3 +1,4 @@
+using System;
 
 using System;
 
@@ -27,4 +28,8 @@ public interface IInGameUIView
     public void ShowResult(string message);
     public void HideQTE();
     public void ShowReadyToStart();
+
+    // Disconnect Menu
+    bool ShowDisconnectMenu(string message, Action onReturnToMenu);
+    void HideDisconnectMenu();
 }

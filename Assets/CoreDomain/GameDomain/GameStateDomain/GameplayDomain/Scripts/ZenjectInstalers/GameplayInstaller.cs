@@ -1,4 +1,3 @@
-
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.GameplayNetwork;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiator;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.Initiators;
@@ -73,6 +72,7 @@ public class GameplayInstaller : MonoInstaller
         Container.BindInterfacesTo<WorldEnemySpawner>().AsSingle();
         Container.BindInterfacesTo<InventoryActionManager>().AsSingle();
         Container.Bind<IPlayerController>().To<PlayerController>().AsSingle();
+        Container.Bind<IGameplayController>().To<GameplayController>().AsSingle();
         Container.BindInterfacesTo<IngameUIController>().AsSingle().WithArguments<IInGameUIView>(_inGameUIView).NonLazy();
         Container.BindInterfacesAndSelfTo<OfferingsUIBinder>().AsSingle().NonLazy();
     }
