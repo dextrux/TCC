@@ -393,6 +393,10 @@ MonoBehaviour:
   lowHealth: 0
   insanity: 0
   insanitySmoothing: 1.5
+  deathDuration: 3
+  onDeathFinished:
+    m_PersistentCalls:
+      m_Calls: []
   showWatchers: 1
   watchMinAwareness: 0.05
   debugKeys: 1
@@ -904,7 +908,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3524518915845412778, guid: 1bdb9ff932576c7428725ee9ab39237e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4379043485920287454, guid: 1bdb9ff932576c7428725ee9ab39237e, type: 3}
       propertyPath: m_LocalPosition.x

@@ -1,16 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.Rendering;
 
-// Vai na CAMERA do jogador. Controla os efeitos de tela do shader Hidden/PlayerScreenFX
-// (Full Screen Pass Renderer Feature) SO para esta camera:
-//   - TakeHit(...)      -> sangue na tela + flash vermelho
-//   - LowHealth (0..1)  -> borda vermelha pulsando (vida baixa)
-//   - Insanity  (0..1)  -> visao turva, perdendo sanidade
-//   - inimigos com EnemyVision que estao te vendo -> arco amarelo/vermelho na borda, na direcao deles
-//
-// Em multiplayer online cada cliente so renderiza a propria camera, entao chame TakeHit no
-// PlayerScreenEffects do jogador local. Em tela dividida funciona direto: cada camera tem o seu.
 [RequireComponent(typeof(Camera))]
 public class PlayerScreenEffects : MonoBehaviour
 {
@@ -36,13 +28,19 @@ public class PlayerScreenEffects : MonoBehaviour
     [Tooltip("Velocidade da transicao da visao turva")]
     [SerializeField] private float insanitySmoothing = 1.5f;
 
+    [Header("Morte")]
+    [Tooltip("Quanto tempo leva da hora que morre ate a tela ficar preta")]
+    [SerializeField] private float deathDuration = 3f;
+    [Tooltip("Chamado quando a tela termina de apagar (bom pra mostrar 'Voce morreu', respawn etc.)")]
+    public UnityEvent onDeathFinished;
+
     [Header("Inimigos Te Vendo")]
     [SerializeField] private bool showWatchers = true;
     [Tooltip("Abaixo disso o arco nao aparece")]
     [SerializeField, Range(0f, 1f)] private float watchMinAwareness = 0.05f;
 
     [Header("Teste (teclado)")]
-    [Tooltip("H = levar dano | J/K = -/+ sanidade | L = liga/desliga vida baixa")]
+    [Tooltip("H = levar dano | J/K = -/+ sanidade | L = liga/desliga vida baixa | M = morrer / reviver")]
     [SerializeField] private bool debugKeys = true;
 
     // ---------- estado ----------
@@ -55,6 +53,9 @@ public class PlayerScreenEffects : MonoBehaviour
     private Camera cam;
     private float hitFlash;
     private float shownInsanity;
+    private bool dying;
+    private float death;          // 0..1
+    private bool deathFinished;
 
     private readonly Vector4[] splatA = new Vector4[MaxSplats];
     private readonly Vector4[] splatB = new Vector4[MaxSplats];
@@ -62,6 +63,8 @@ public class PlayerScreenEffects : MonoBehaviour
     private int watcherCount;
 
     public Transform PlayerRoot => playerRoot;
+    public bool IsDying => dying;
+    public bool IsDead => deathFinished;
     public Camera Camera => cam;
 
     // ---------- API ----------
@@ -80,6 +83,30 @@ public class PlayerScreenEffects : MonoBehaviour
     public void AddInsanity(float delta) => insanity = Mathf.Clamp01(insanity + delta);
     public void SetLowHealth(float value) => lowHealth = Mathf.Clamp01(value);
     public void ClearBlood() { splats.Clear(); hitFlash = 0f; }
+
+    /// <summary>Comeca o efeito de morte. duration (opcional) sobrescreve o Death Duration.</summary>
+    public void Die(float duration = -1f)
+    {
+        if (dying) return;
+        if (duration > 0f) deathDuration = duration;
+        dying = true;
+        deathFinished = false;
+        death = 0f;
+        TakeHit(1f);
+        lowHealth = 1f;
+    }
+
+    /// <summary>Volta tudo ao normal (respawn).</summary>
+    public void Revive()
+    {
+        dying = false;
+        deathFinished = false;
+        death = 0f;
+        lowHealth = 0f;
+        insanity = 0f;
+        shownInsanity = 0f;
+        ClearBlood();
+    }
 
     // ---------- ciclo ----------
 
@@ -112,6 +139,16 @@ public class PlayerScreenEffects : MonoBehaviour
 
         hitFlash = Mathf.MoveTowards(hitFlash, 0f, hitFlashFade * dt);
         shownInsanity = Mathf.MoveTowards(shownInsanity, insanity, insanitySmoothing * dt);
+
+        if (dying && !deathFinished)
+        {
+            death = Mathf.Min(1f, death + dt / Mathf.Max(0.1f, deathDuration));
+            if (death >= 1f)
+            {
+                deathFinished = true;
+                onDeathFinished?.Invoke();
+            }
+        }
 
         UpdateWatchers();
     }
@@ -187,6 +224,7 @@ public class PlayerScreenEffects : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.J)) AddInsanity(-0.2f);
         if (Input.GetKeyDown(KeyCode.K)) AddInsanity(0.2f);
         if (Input.GetKeyDown(KeyCode.L)) lowHealth = lowHealth > 0.5f ? 0f : 1f;
+        if (Input.GetKeyDown(KeyCode.M)) { if (dying) Revive(); else Die(); }
     }
 
     // ---------- envio por camera ----------
@@ -200,6 +238,7 @@ public class PlayerScreenEffects : MonoBehaviour
     private static readonly int InsanityId = Shader.PropertyToID("_PFX_Insanity");
     private static readonly int WatchersId = Shader.PropertyToID("_PFX_Watchers");
     private static readonly int WatcherCountId = Shader.PropertyToID("_PFX_WatcherCount");
+    private static readonly int DeathId = Shader.PropertyToID("_PFX_Death");
     private static readonly Vector4[] zeroSplats = new Vector4[MaxSplats];
     private static readonly Vector4[] zeroWatchers = new Vector4[MaxWatchers];
 
@@ -248,6 +287,7 @@ public class PlayerScreenEffects : MonoBehaviour
         Shader.SetGlobalFloat(InsanityId, shownInsanity);
         Shader.SetGlobalVectorArray(WatchersId, watcherCount > 0 ? watchers : zeroWatchers);
         Shader.SetGlobalFloat(WatcherCountId, watcherCount);
+        Shader.SetGlobalFloat(DeathId, death);
     }
 
     static void PushZero()
@@ -260,6 +300,7 @@ public class PlayerScreenEffects : MonoBehaviour
         Shader.SetGlobalFloat(InsanityId, 0f);
         Shader.SetGlobalVectorArray(WatchersId, zeroWatchers);
         Shader.SetGlobalFloat(WatcherCountId, 0f);
+        Shader.SetGlobalFloat(DeathId, 0f);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

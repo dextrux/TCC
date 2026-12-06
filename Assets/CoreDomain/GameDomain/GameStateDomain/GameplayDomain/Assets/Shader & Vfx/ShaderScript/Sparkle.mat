@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Sparkle_material
+  m_Name: Sparkle
   m_Shader: {fileID: 4800000, guid: e852b41317780de40835add822bbc832, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -25,9 +25,16 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CoreSize: 30
-    - _Intensity: 2.5
-    - _RaySharp: 18
-    m_Colors: []
+    - _CoreGlow: 0.35
+    - _CoreSize: 35
+    - _DiagonalRays: 0.35
+    - _DstBlend: 1
+    - _Intensity: 3
+    - _RayLength: 3
+    - _RayThinness: 20
+    - _TwinkleAmount: 0.4
+    - _TwinkleSpeed: 6
+    m_Colors:
+    - _TintColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
