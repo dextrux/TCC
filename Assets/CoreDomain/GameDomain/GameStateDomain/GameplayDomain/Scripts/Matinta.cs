@@ -1,9 +1,10 @@
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Data;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.InventorySystem.Interface;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.PlayerLoop;
 using Mirror;
 using DG.Tweening;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem;
+using Zenject;
 
 public class Matinta : NetworkBehaviour
 {
@@ -18,6 +19,8 @@ public class Matinta : NetworkBehaviour
     public int cabacaMax;
     public int peixeMax;
     public int estatuasMax;
+    
+    private IInventoryManager _inventoryManager;
 
     public int maxOferendas;
     public float walkTime;
@@ -28,17 +31,20 @@ public class Matinta : NetworkBehaviour
     public float currentTimer;
     public float maxTimer;
 
+    [Inject]
+    public void Construct(IInventoryManager inventoryManager)
+    {
+        _inventoryManager = inventoryManager;
+    }
+
     public void UsarRecursoMatinta()
     {
-        cafe = Random.Range(0, cafeMax);
-        hortela = Random.Range(0, hortelaMax);
-        cabaca = Random.Range(0, cabacaMax);
-        peixe = Random.Range(0, peixeMax);
-        estatuas = Random.Range(0, estatuasMax);
-
-        if (cafe < 0 || hortela < 0 || cabaca < 0 || peixe < 0 || estatuas < 0) {
-            currentTimer = 0;
-        }
+        _inventoryManager.TryTakeRandomOffering(0, out var taken, false);
+        // cafe = Random.Range(0, cafeMax);
+        // hortela = Random.Range(0, hortelaMax);
+        // cabaca = Random.Range(0, cabacaMax);
+        // peixe = Random.Range(0, peixeMax);
+        // estatuas = Random.Range(0, estatuasMax);
     }
 
     [Server]
