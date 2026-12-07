@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 910387385613038710, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
+      propertyPath: m_Size
+      value: 0.094032176
+      objectReference: {fileID: 0}
     - target: {fileID: 1032918912444285550, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
@@ -119,6 +123,58 @@ PrefabInstance:
     - target: {fileID: 6014587383623187222, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6062036831106379878, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
+      propertyPath: m_text
+      value: "Professor Orientador: Luis Felipe Matsya de Aruanda Ramos Garrocho\n\nAyres:\r\n-
+        Sistema de Ru\xEDdo\r\n- Sistema de \xC1udio Direcional\r\n- Sistema de Objetos\r\n-
+        Sistema de Invent\xE1rio\r\n- Sistema de chat de voz (Voip)\r\n- IA dos inimigos\r\n-
+        Implementa\xE7\xE3o dos SFXs\r\n\r\nGustavo:\r\n- Gerente de programa\xE7\xE3o\r\n-
+        Sistema de Netcode para multiplayer\r\n- Arquitetura do Netcode com Mirror
+        e EOS\r\n- Lobby\r\n- Modo offline\r\n- Level Design do ato  2 (fase dispon\xEDvel
+        na build)\r\n- Tela de cr\xE9ditos\r\n\r\nVictor:\r\n- Gerente do time\r\n-
+        Arquitetura do projeto\r\n- Zenject\r\n- Commands\r\n- Gym e Zoo\r\n- Movimenta\xE7\xE3o
+        do jogador\r\n- Blocagem da UI\r\n- Level Design do ato 3\r\n\r\nZenny:\r\n-
+        Sistema de Ilumina\xE7\xE3o\r\n- Sistema de Sanidade\r\n- Sistema de Furtividade\r\n-
+        Sistema de Quick Time Event\r\n- Implementa\xE7\xE3o dos locais para se esconder\r\n-
+        Tela de tutorial\r\n- Level Design do ato 1\r\n- Procura e tratamento de
+        SFXs\n\nAssests de terceiros:\n- \u201CPsiu\u201D Mrstokes302 https://pixabay.com/sound-effects/psst-whisper-sfx-mrstokes302-418603/\n-
+        \u201CScary laugh\u201D Oliper18 https://pixabay.com/sound-effects/scary-laugh-377526/\n-
+        \u201CSiren Kill Laugh - Evil Female Cackle Sound Effect\u201D AlesiaDavina
+        https://pixabay.com/sound-effects/siren-kill-laugh-evil-female-cackle-sound-effect-553056/\n-
+        \u201Cknife_kill_1\u201D u_b5gzk4u079 https://pixabay.com/sound-effects/knife-kill-1-123323/\n-
+        \u201CRisada Nasalada.R\u201D fley.erm https://pixabay.com/sound-effects/risada-nasaladar-98884/\n-
+        \u201CWitch Laughter\u201D NyxLurvig (Freesound) https://pixabay.com/sound-effects/witch-laughter-25288/\n-
+        \u201CChildren giggling kids laughing HD\u201D virtual_vibes https://pixabay.com/sound-effects/children-giggling-kids-laughing-hd-378111/\n-
+        \u201CManiacal Laughter\u201D voicebosch https://pixabay.com/sound-effects/maniacal-laughter-177313/\n-
+        \u201CFunny Child Laughter\u201D UNIVERSFIELD https://pixabay.com/sound-effects/funny-child-laughter-117727/\n-
+        \u201CBig Thunder Clap\u201D freesound_community https://pixabay.com/sound-effects/big-thunder-clap-99753/\n-
+        \u201CThunder Clap\u201D soundmarker33 https://pixabay.com/sound-effects/thunder-clap-512544/\n-
+        \u201CPeals of Thunder\u201D UNIVERSFIELD https://pixabay.com/sound-effects/peals-of-thunder-191992/\n-
+        \u201CThunder Clap\u201D u_q2hb2391vb https://pixabay.com/sound-effects/thunder-clap-521194/\n-
+        \u201CTrov\xE3o\u201D u_y48p56njcj https://pixabay.com/sound-effects/trovao-269392/\n-
+        \u201CSpitting Lugey\u201D u_xg7ssi08yr https://pixabay.com/sound-effects/spitting-lugey-437706/\n-
+        \u201CSpit\u201D u_xg7ssi08yr https://pixabay.com/sound-effects/spit-437708/\n-
+        \u201CCough\u201D freesound_community https://pixabay.com/sound-effects/cough-73464/\n-
+        \u201CCough\u201D freesound_community https://pixabay.com/sound-effects/cough-104521/\n-
+        \u201CCough\u201D freesound_community https://pixabay.com/sound-effects/cough-46034/\n-
+        \u201CSore Throat Cough, Sore Throat Outside\u201D sspsurvival https://pixabay.com/sound-effects/sore-throat-cough-sore-throat-outside-16591/\n-
+        \u201CSneeze SFX\u201D DRAGON-STUDIO https://pixabay.com/sound-effects/sneeze-sfx-351566/\n-
+        \u201CMale Yawning\u201D DRAGON-STUDIO https://pixabay.com/sound-effects/male-yawning-376878/\n-
+        \u201CHmmmm\u201D freesound_community https://pixabay.com/sound-effects/hmmmm-89519/\n-
+        \u201C20130722_Summer Evening\u201D freesound_community https://pixabay.com/sound-effects/20130722-summer-evening-19733/\n-
+        \u201CNight Sound Frog Sound\u201D rzalmanialmani https://pixabay.com/sound-effects/night-sound-frog-sound-8907/\n-
+        \u201CCrickets\u201D freesound_community https://pixabay.com/sound-effects/crickets-26444/\n-
+        \u201CCricket on a Summer Night - Cricket Sound\u201D u_s8g68hg8n6 https://pixabay.com/sound-effects/cricket-on-a-summer-night-cricket-sound-341501/\n-
+        \u201C015240_200926_Tree crickets night evening noisy notl 8pm.flac\u201D
+        freesound_community https://pixabay.com/sound-effects/015240-200926-tree-crickets-night-evening-noisy-notl-8pm-flac-56612/\n-
+        \u201CCreaking Tree\u201D SoundReality https://pixabay.com/sound-effects/creaking-tree-148154/\n-
+        \u201CRiver\u201D olekso https://pixabay.com/sound-effects/river-159309/\n-
+        \u201COld Wooden Door\u201D UNIVERSFIELD https://pixabay.com/sound-effects/old-wooden-door-402153/\n-
+        \u201CCrackling Fire\u201D freesound_community https://pixabay.com/sound-effects/crackling-fire-14759/\n-
+        \u201CSom de fogo - Fire Sound Effect - Efeito Sonoro\u201D tiovanlley https://pixabay.com/sound-effects/som-de-fogo-fire-sound-effect-efeito-sonoro-112953/\n-
+        \u201CCopyright Free Rain Sounds\u201D DRAGON-STUDIO https://pixabay.com/sound-effects/copyright-free-rain-sounds-331497/\n\nAgradecimentos
+        especias: \n- Roque Anderson Saldanha Teixeira\n- Lucas Felipe Ferreira Atadeu"
       objectReference: {fileID: 0}
     - target: {fileID: 7400736988356885530, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_AnchorMax.y
