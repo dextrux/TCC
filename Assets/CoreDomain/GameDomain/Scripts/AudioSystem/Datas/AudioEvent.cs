@@ -4,6 +4,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
 {
     public enum AudioCategory
     {
+        Master,
         Sfx,
         Voice,
         Ambient,
