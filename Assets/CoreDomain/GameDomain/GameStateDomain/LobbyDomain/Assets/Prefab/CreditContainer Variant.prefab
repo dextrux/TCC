@@ -22,7 +22,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 910387385613038710, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_Size
-      value: 0.094032176
+      value: 0.08889707
       objectReference: {fileID: 0}
     - target: {fileID: 1032918912444285550, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_SizeDelta.y
@@ -173,7 +173,8 @@ PrefabInstance:
         \u201COld Wooden Door\u201D UNIVERSFIELD https://pixabay.com/sound-effects/old-wooden-door-402153/\n-
         \u201CCrackling Fire\u201D freesound_community https://pixabay.com/sound-effects/crackling-fire-14759/\n-
         \u201CSom de fogo - Fire Sound Effect - Efeito Sonoro\u201D tiovanlley https://pixabay.com/sound-effects/som-de-fogo-fire-sound-effect-efeito-sonoro-112953/\n-
-        \u201CCopyright Free Rain Sounds\u201D DRAGON-STUDIO https://pixabay.com/sound-effects/copyright-free-rain-sounds-331497/\n\nAgradecimentos
+        \u201CCopyright Free Rain Sounds\u201D DRAGON-STUDIO https://pixabay.com/sound-effects/copyright-free-rain-sounds-331497/\n-
+        Grass\r\nAuthor: \r\nvirtushda\r\nCC0\r\n- Bushes\r\nAuthor: \r\nrubberduck\nCC0\n\nAgradecimentos
         especias: \n- Roque Anderson Saldanha Teixeira\n- Lucas Felipe Ferreira Atadeu"
       objectReference: {fileID: 0}
     - target: {fileID: 7400736988356885530, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
