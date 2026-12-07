@@ -131,6 +131,26 @@ PrefabInstance:
       propertyPath: qteUI
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1349133135729811580, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: onSucess.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349133135729811580, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: onSucess.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 1821894923}
+    - target: {fileID: 1349133135729811580, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: onSucess.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: set_enabled
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349133135729811580, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: onSucess.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: UnityEngine.MeshRenderer, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 1349133135729811580, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: onSucess.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 1359060178147874848, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
       propertyPath: m_Name
       value: QTELocals
@@ -162,6 +182,14 @@ PrefabInstance:
     - target: {fileID: 2585499794142968530, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
       propertyPath: m_LocalPosition.z
       value: -2.0072
+      objectReference: {fileID: 0}
+    - target: {fileID: 2711492892968229864, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 19.57
+      objectReference: {fileID: 0}
+    - target: {fileID: 2711492892968229864, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -77.53
       objectReference: {fileID: 0}
     - target: {fileID: 2746892016597925639, guid: fe0a2ee712229834c9eeed1af13d9a15, type: 3}
       propertyPath: sceneId
@@ -1315,6 +1343,11 @@ Transform:
 --- !u!4 &1821894922 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4379043485920287454, guid: 1bdb9ff932576c7428725ee9ab39237e, type: 3}
+  m_PrefabInstance: {fileID: 1821894919}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &1821894923 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5359705069791992648, guid: 1bdb9ff932576c7428725ee9ab39237e, type: 3}
   m_PrefabInstance: {fileID: 1821894919}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2004702103
