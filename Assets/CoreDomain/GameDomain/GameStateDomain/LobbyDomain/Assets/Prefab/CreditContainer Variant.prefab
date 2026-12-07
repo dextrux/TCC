@@ -20,6 +20,10 @@ PrefabInstance:
       propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 910387385613038710, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
+      propertyPath: m_Size
+      value: 0.33831295
+      objectReference: {fileID: 0}
     - target: {fileID: 1032918912444285550, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_SizeDelta.y
       value: 0
@@ -119,6 +123,21 @@ PrefabInstance:
     - target: {fileID: 6014587383623187222, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6062036831106379878, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
+      propertyPath: m_text
+      value: "Ayres:\r\n- Sistema de Ru\xEDdo\r\n- Sistema de \xC1udio Direcional\r\n-
+        Sistema de Objetos\r\n- Sistema de Invent\xE1rio\r\n- Sistema de chat de
+        voz (Voip)\r\n- IA dos inimigos\r\n- Implementa\xE7\xE3o dos SFXs\r\n\r\nGustavo:\r\n-
+        Gerente de programa\xE7\xE3o\r\n- Sistema de Netcode para multiplayer\r\n-
+        Arquitetura do Netcode com Mirror e EOS\r\n- Lobby\r\n- Modo offline\r\n-
+        Level Design do ato  2 (fase dispon\xEDvel na build)\r\n- Tela de cr\xE9ditos\r\n\r\nVictor:\r\n-
+        Gerente do time\r\n- Arquitetura do projeto\r\n- Zenject\r\n- Commands\r\n-
+        Gym e Zoo\r\n- Movimenta\xE7\xE3o do jogador\r\n- Blocagem da UI\r\n- Level
+        Design do ato 3\r\n\r\nZenny:\r\n- Sistema de Ilumina\xE7\xE3o\r\n- Sistema
+        de Sanidade\r\n- Sistema de Furtividade\r\n- Sistema de Quick Time Event\r\n-
+        Implementa\xE7\xE3o dos locais para se esconder\r\n- Tela de tutorial\r\n-
+        Level Design do ato 1\r\n- Procura e tratamento de SFXs\r\n"
       objectReference: {fileID: 0}
     - target: {fileID: 7400736988356885530, guid: b0b14e83f729f4b48a924987a41c0fa3, type: 3}
       propertyPath: m_AnchorMax.y
