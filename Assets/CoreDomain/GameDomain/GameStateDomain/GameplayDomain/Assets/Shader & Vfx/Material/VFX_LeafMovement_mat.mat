@@ -33,7 +33,7 @@ Material:
     - _FlutterSpeed: 3.26
     - _FlutterStrength: 0.02
     - _LeafCellSize: 1.372
-    - _LightInfluence: 0.8
+    - _LightInfluence: 0.953
     - _WindScale: 0.3
     - _WindSpeed: 5
     - _WindStrength: 0.084
