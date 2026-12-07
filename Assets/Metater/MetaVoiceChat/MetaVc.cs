@@ -8,6 +8,7 @@
 // https://github.com/Metater
 
 using System;
+using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem;
 using Metater.MetaVoiceChat.Input;
 using Metater.MetaVoiceChat.NetProviders;
 using Metater.MetaVoiceChat.Opus;

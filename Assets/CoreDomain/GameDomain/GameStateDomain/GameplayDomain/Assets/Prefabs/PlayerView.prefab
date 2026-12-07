@@ -19,6 +19,8 @@ GameObject:
   - component: {fileID: -6933468644823857674}
   - component: {fileID: 4365406644597559139}
   - component: {fileID: 7766238867846206084}
+  - component: {fileID: 6635550368665677429}
+  - component: {fileID: 6516630020095704831}
   m_Layer: 9
   m_Name: PlayerView
   m_TagString: Untagged
@@ -351,6 +353,44 @@ MonoBehaviour:
   useMainCameraIfNoneInside: 1
   onlyLocalPlayer: 1
   debugKeys: 1
+--- !u!114 &6635550368665677429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948410552570829733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d8580d76c90649338e452845587c0337, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameplayAssembly::CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSystem.NoiseEmitter
+  walkingLoudness: 5
+  runningLoudness: 12
+  crouchingLoudness: 2
+  crawlingLoudness: 0
+  serverOnly: 0
+--- !u!114 &6516630020095704831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948410552570829733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c59d413506e4c2b861bc3919d26c54b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Metater.MetaVoiceChat.VoiceNoiseDetector
+  optionalNextInputFilter: {fileID: 0}
+  metaVc: {fileID: 3129802710685574064}
+  noiseEmitter: {fileID: 6635550368665677429}
+  silenceThreshold: 0.015
+  maxVoiceRms: 0.25
+  minLoudness: 6
+  maxLoudness: 12
+  emissionInterval: 0.2
+  debugLogs: 0
 --- !u!1 &1281289477717358962
 GameObject:
   m_ObjectHideFlags: 0
@@ -715,7 +755,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metater.MetaVoiceChat.Input.Mic.VcMicAudioInput
   metaVc: {fileID: 3129802710685574064}
-  optionalFirstInputFilter: {fileID: 0}
+  optionalFirstInputFilter: {fileID: 6516630020095704831}
 --- !u!114 &384098705891812178
 MonoBehaviour:
   m_ObjectHideFlags: 0
