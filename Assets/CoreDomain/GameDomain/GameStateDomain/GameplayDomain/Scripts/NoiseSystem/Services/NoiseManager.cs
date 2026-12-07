@@ -35,40 +35,73 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.NoiseSyst
 
         public void ReportSignal(NoiseSignal noiseSignal)
         {
-            _inGameUIController.UpdateNoiseUI((int)noiseSignal.Loudness);   
-            //Debug.Log($"Sinal reportado do game object {noiseSignal.Source} na posicao {noiseSignal.Position}");
+            _inGameUIController.UpdateNoiseUI((int)noiseSignal.Loudness);
+
+            ICompetingNoiseListener bestListener = null;
+            var bestResponseCost = float.PositiveInfinity;
+            var bestPerceivedIntensity = 0f;
+
             foreach (var noiseListener in _noiseListeners)
             {
-                var distance = Vector3.Distance(noiseListener.Transform.position, noiseSignal.Position);
-                var maxPossibleRange = Mathf.Max(noiseSignal.Loudness, noiseListener.HearingRadius);
-                
-                if(distance > maxPossibleRange || maxPossibleRange <= 0)
-                {
-                    //Debug.Log($"Distancia {distance} eh maior que o range maximo {maxPossibleRange}");
+                if (noiseListener.Transform == null)
                     continue;
-                }
-                
+
+                var distance = Vector3.Distance(noiseListener.Transform.position, noiseSignal.Position);
+
+                var maxPossibleRange = Mathf.Max(noiseSignal.Loudness, noiseListener.HearingRadius);
+
+                if (distance > maxPossibleRange || maxPossibleRange <= 0f)
+                    continue;
+
                 var obstacleMultiplier = CalculateObstacleAttenuation(
-                    noiseSignal.Position, 
-                    noiseListener.Transform.position, 
+                    noiseSignal.Position,
+                    noiseListener.Transform.position,
                     distance);
 
-                if (obstacleMultiplier <= 0) continue;
-                
+                if (obstacleMultiplier <= 0f)
+                    continue;
+
                 var normalizedDistance = Mathf.Clamp01(distance / maxPossibleRange);
+
                 var curve = _noiseDecaySettings.curve.Evaluate(normalizedDistance);
+
                 var perceivedIntensity = Mathf.Clamp01(curve * obstacleMultiplier);
 
-#if UNITY_EDITOR
-                Debug.Log(perceivedIntensity);
-#endif
+                if (perceivedIntensity < noiseListener.MinPerceivedIntensity)
+                    continue;
 
-                if (perceivedIntensity >= noiseListener.MinPerceivedIntensity)
+                // Verifica se este ouvinte participa da competicao
+                if (noiseListener is ICompetingNoiseListener competingListener
+                    && competingListener.CompetesForNoise)
                 {
-                    noiseListener.OnNoiseHeard(noiseSignal, perceivedIntensity);
-                    Debug.Log($"Sinal reportado para o {noiseListener.Transform.gameObject.name}.");
+                    var responseCost = competingListener.GetResponseCost(
+                        noiseSignal.Position
+                    );
+
+                    if (float.IsNaN(responseCost) ||
+                        float.IsInfinity(responseCost) ||
+                        responseCost < 0f)
+                        continue;
+
+                    if (responseCost < bestResponseCost)
+                    {
+                        bestResponseCost = responseCost;
+                        bestListener = competingListener;
+                        bestPerceivedIntensity = perceivedIntensity;
+                    }
+                }
+                else
+                {
+                    // Ouvintes que nao competem recebem o sinal
+                    noiseListener.OnNoiseHeard(
+                        noiseSignal,
+                        perceivedIntensity
+                    );
                 }
             }
+
+            // Apenas o melhor candidato da competicao reage
+            bestListener?.OnNoiseHeard(noiseSignal, bestPerceivedIntensity);
         }
 
         private float CalculateObstacleAttenuation(Vector3 origin, Vector3 target, float distance)
