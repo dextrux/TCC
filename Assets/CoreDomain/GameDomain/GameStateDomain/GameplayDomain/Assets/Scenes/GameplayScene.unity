@@ -216,7 +216,7 @@ MonoBehaviour:
   estatuasMax: 0
   maxOferendas: 0
   walkTime: 1
-  forca: 0
+  forca: 10
   posTeleporte: {x: 0, y: 0, z: 0}
 --- !u!114 &214861725
 MonoBehaviour:
