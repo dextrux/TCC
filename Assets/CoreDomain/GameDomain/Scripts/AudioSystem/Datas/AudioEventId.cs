@@ -10,6 +10,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Datas
         InteractWithObject,
         Ambient,
         Enemy,
-        Test
+        Test,
+        Matinta
     }
 }

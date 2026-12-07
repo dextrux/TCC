@@ -5,9 +5,9 @@ using Mirror;
 using DG.Tweening;
 using CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.SoundSystem;
 using Zenject;
+using CoreDomain.GameDomain.Scripts.AudioSystem.Datas;
 
-public class Matinta : NetworkBehaviour
-{
+public class Matinta : NetworkBehaviour {
     public int cafe;
     public int hortela;
     public int cabaca;
@@ -19,7 +19,7 @@ public class Matinta : NetworkBehaviour
     public int cabacaMax;
     public int peixeMax;
     public int estatuasMax;
-    
+
     private IInventoryManager _inventoryManager;
 
     public int maxOferendas;
@@ -32,50 +32,44 @@ public class Matinta : NetworkBehaviour
     public float maxTimer;
 
     [Inject]
-    public void Construct(IInventoryManager inventoryManager)
-    {
+    public void Construct(IInventoryManager inventoryManager) {
         _inventoryManager = inventoryManager;
     }
 
-    public void UsarRecursoMatinta()
-    {
+    public void UsarRecursoMatinta() {
         _inventoryManager.TryTakeRandomOffering(0, out var taken, false);
-        // cafe = Random.Range(0, cafeMax);
-        // hortela = Random.Range(0, hortelaMax);
-        // cabaca = Random.Range(0, cabacaMax);
-        // peixe = Random.Range(0, peixeMax);
-        // estatuas = Random.Range(0, estatuasMax);
+        if (_inventoryManager.GetOfferingCount(0, 1247950724) < 0 || _inventoryManager.GetOfferingCount(0, -408475596) < 0 ||
+            _inventoryManager.GetOfferingCount(0, 621972944) < 0 || _inventoryManager.GetOfferingCount(0, -881872695) < 0) {
+            currentTimer = 0;
+        }
     }
 
     [Server]
-    public void ChamarMatinta()
-    {
+    public void ChamarMatinta() {
         posTeleporte = FindAnyObjectByType<MirrorPlayerView>().transform.position;
         transform.DOMove(posTeleporte, walkTime);
     }
 
     [Server]
-    public void DistracaoMatinta()
-    {
-        gameObject.GetComponent<SoundEmitter>().EmitNoise(forca);
+    public void DistracaoMatinta() {
+        gameObject.GetComponent<SoundEmitter>().EmitSound(AudioEventId.Matinta, forca);
     }
 
-    void Update()
-    {
+    void Update() {
         currentTimer += Time.deltaTime;
-        if ((cafe < 0 || hortela < 0 || cabaca < 0 || peixe < 0 || estatuas < 0) && currentTimer > maxTimer) {
+        if ((_inventoryManager.GetOfferingCount(0, 1247950724) < 0 || _inventoryManager.GetOfferingCount(0, -408475596) < 0 ||
+            _inventoryManager.GetOfferingCount(0, 621972944) < 0 || _inventoryManager.GetOfferingCount(0, -881872695) < 0)
+            && currentTimer > maxTimer) {
             ChamarMatinta();
             DistracaoMatinta();
         }
-            if (Input.GetKey(KeyCode.Z))
-        {
+        if (Input.GetKey(KeyCode.Z)) {
             //Chamar matinta
             UsarRecursoMatinta();
             ChamarMatinta();
         }
 
-        if (Input.GetKey(KeyCode.X))
-        {
+        if (Input.GetKey(KeyCode.X)) {
             UsarRecursoMatinta();
             DistracaoMatinta();
         }
