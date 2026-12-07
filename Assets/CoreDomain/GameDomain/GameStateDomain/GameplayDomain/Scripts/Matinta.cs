@@ -25,6 +25,8 @@ public class Matinta : NetworkBehaviour
     public float forca;
 
     public Vector3 posTeleporte;
+    public float currentTimer;
+    public float maxTimer;
 
     public void UsarRecursoMatinta()
     {
@@ -33,6 +35,10 @@ public class Matinta : NetworkBehaviour
         cabaca = Random.Range(0, cabacaMax);
         peixe = Random.Range(0, peixeMax);
         estatuas = Random.Range(0, estatuasMax);
+
+        if (cafe < 0 || hortela < 0 || cabaca < 0 || peixe < 0 || estatuas < 0) {
+            currentTimer = 0;
+        }
     }
 
     [Server]
@@ -50,7 +56,12 @@ public class Matinta : NetworkBehaviour
 
     void Update()
     {
-        if (Input.GetKey(KeyCode.Z))
+        currentTimer += Time.deltaTime;
+        if ((cafe < 0 || hortela < 0 || cabaca < 0 || peixe < 0 || estatuas < 0) && currentTimer > maxTimer) {
+            ChamarMatinta();
+            DistracaoMatinta();
+        }
+            if (Input.GetKey(KeyCode.Z))
         {
             //Chamar matinta
             UsarRecursoMatinta();
