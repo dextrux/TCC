@@ -101,6 +101,7 @@ GameObject:
   - component: {fileID: 5005272621661637319}
   - component: {fileID: 4079721577035297336}
   - component: {fileID: 4776429553819993251}
+  - component: {fileID: 7216286790956598740}
   m_Layer: 0
   m_Name: SKL_Bed_Body
   m_TagString: Untagged
@@ -180,6 +181,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7216286790956598740
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3032918559515354335}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.3535365, y: 2.5817156, z: 0.07142734}
+  m_Center: {x: 0, y: -0.021947738, z: 0.51933444}
 --- !u!1 &3089797674829984587
 GameObject:
   m_ObjectHideFlags: 0
@@ -191,6 +213,7 @@ GameObject:
   - component: {fileID: 7789552970885064539}
   - component: {fileID: 6892494877519865030}
   - component: {fileID: 723447918403912105}
+  - component: {fileID: 7421774321275940551}
   m_Layer: 0
   m_Name: SKL_Bed_Frame_Top_Bottom
   m_TagString: Untagged
@@ -270,6 +293,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &7421774321275940551
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3089797674829984587}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.4268425, y: 2.7132957, z: 0.89169073}
+  m_Center: {x: 0, y: 0.005136012, z: 0.45396513}
 --- !u!1 &5866643710437832988
 GameObject:
   m_ObjectHideFlags: 0
