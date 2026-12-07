@@ -30,14 +30,14 @@ public class StartTutorial : MonoBehaviour, IStartTutorial {
     public void NextPage() {
         _tutorialsContainer[_index].SetActive(false);
         _index++;
-        if (_tutorialsContainer.Length >= _index) HideTutorial();
+        if (_tutorialsContainer.Length <= _index) HideTutorial();
         else _tutorialsContainer[_index].SetActive(true);
     }
 
     public void PreviousPage() {
+        if (_index <= 0) return;
         _tutorialsContainer[_index].SetActive(false);
         _index--;
-        if (_tutorialsContainer.Length < 0) _index = _tutorialsContainer.Length - 1;
         _tutorialsContainer[_index].SetActive(true);
     }
 }
