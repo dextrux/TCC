@@ -52,7 +52,8 @@ public class Matinta : NetworkBehaviour {
 
     [Server]
     public void DistracaoMatinta() {
-        gameObject.GetComponent<SoundEmitter>().EmitSound(AudioEventId.Matinta, forca);
+        gameObject.GetComponent<SoundEmitter>().EmitNoise(forca);
+        transform.DORotate(transform.rotation.eulerAngles *1.5f, walkTime);
     }
 
     void Update() {
