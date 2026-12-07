@@ -15,10 +15,11 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
         private readonly AudioMixer _mixer;
         private readonly List<AudioSourcePooled> _activeSources = new();
 
-        private const string ParamSfx = "Sfx";
-        private const string ParamVoice = "Voice";
-        private const string ParamAmbient = "Environment";
-        private const string ParamMusic = "Music";
+        private const string ParamMaster = "MasterVolume";
+        private const string ParamSfx = "SfxVolume";
+        private const string ParamVoice = "VoiceVolume";
+        private const string ParamAmbient = "EnvironmentVolume";
+        private const string ParamMusic = "MusicVolume";
 
         public AudioManager(IAudioSourcePool pool, AudioEventRegistry registry, AudioMixer mixer)
         {
@@ -107,6 +108,7 @@ namespace CoreDomain.GameDomain.Scripts.AudioSystem.Services
 
         private string GetMixerParam(AudioCategory category) => category switch
         {
+            AudioCategory.Master => ParamMaster,
             AudioCategory.Sfx => ParamSfx,
             AudioCategory.Voice => ParamVoice,
             AudioCategory.Ambient => ParamAmbient,

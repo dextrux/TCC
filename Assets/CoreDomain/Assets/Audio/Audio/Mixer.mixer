@@ -127,12 +127,16 @@ AudioMixerController:
   m_EnableSuspend: 0
   m_UpdateMode: 0
   m_ExposedParameters:
-  - guid: 44541c32f5ba845a1be4f969106239d9
-    name: FxVolume
+  - guid: c57f15c119442864194df1fded8a0d2f
+    name: EnvironmentVolume
   - guid: 79820f1bdf068404885e23b49b2e61c7
     name: MasterVolume
   - guid: 415c23a338b5d4d7c912049ea3066538
     name: MusicVolume
+  - guid: 44541c32f5ba845a1be4f969106239d9
+    name: SfxVolume
+  - guid: 4592bc04983359d40b14e40d46d7a61c
+    name: VoiceVolume
   m_AudioMixerGroupViews:
   - guids:
     - 4fcc488f2db8343b38650898f4dd2dd0
@@ -191,6 +195,7 @@ AudioMixerSnapshotController:
   m_SnapshotID: cf6556b951b8a477e947c0635463ee63
   m_FloatValues:
     415c23a338b5d4d7c912049ea3066538: -8.323745
+    4592bc04983359d40b14e40d46d7a61c: -0.27209902
     c85af49fa72084287971248fdbe43f9d: 1
   m_TransitionOverrides: {}
 --- !u!243 &408660018758400991

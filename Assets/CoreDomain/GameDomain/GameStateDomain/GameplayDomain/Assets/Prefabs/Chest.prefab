@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8687426219318433157}
   - component: {fileID: 6840744809908002086}
   - component: {fileID: 3324174454671962289}
+  - component: {fileID: 4540409896153257258}
   m_Layer: 0
   m_Name: Said_Lock_Hinge
   m_TagString: Untagged
@@ -90,6 +91,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4540409896153257258
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 644048412708295168}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.09416043, y: 0.021655317, z: 0.20506105}
+  m_Center: {x: 0.0000016912818, y: -0.35735393, z: 0.68790185}
 --- !u!1 &1135454391973325462
 GameObject:
   m_ObjectHideFlags: 0
@@ -101,6 +123,7 @@ GameObject:
   - component: {fileID: 5748166695804667751}
   - component: {fileID: 2154034482992602435}
   - component: {fileID: 4875299280677350896}
+  - component: {fileID: 1187186562925615916}
   m_Layer: 0
   m_Name: Said_Chest_Body
   m_TagString: Untagged
@@ -180,6 +203,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1187186562925615916
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135454391973325462}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.1891222, y: 0.646309, z: 0.625773}
+  m_Center: {x: 0.0000017285347, y: -0.008691145, z: 0.4742043}
 --- !u!1 &1632054106429552186
 GameObject:
   m_ObjectHideFlags: 0
@@ -191,6 +235,7 @@ GameObject:
   - component: {fileID: 7414954143163683787}
   - component: {fileID: 8525546922618530199}
   - component: {fileID: 2381930282648110169}
+  - component: {fileID: 505185365137748461}
   m_Layer: 0
   m_Name: Said_Chest_LockBase
   m_TagString: Untagged
@@ -270,6 +315,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &505185365137748461
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632054106429552186}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.18839751, y: 0.03295415, z: 0.1883975}
+  m_Center: {x: 0.0000016912818, y: -0.34695032, z: 0.6254406}
 --- !u!1 &2901033237843007570
 GameObject:
   m_ObjectHideFlags: 0
@@ -281,6 +347,7 @@ GameObject:
   - component: {fileID: 6080354130759731524}
   - component: {fileID: 6066118223899629053}
   - component: {fileID: 6321579056554928242}
+  - component: {fileID: 4260704863046493581}
   m_Layer: 0
   m_Name: Said_Chest_TopCap
   m_TagString: Untagged
@@ -360,6 +427,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4260704863046493581
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2901033237843007570}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.2929869, y: 0.6739022, z: 0.050500147}
+  m_Center: {x: 0.0000017285347, y: -0.022329655, z: 0.8142154}
 --- !u!1 &3056431283913601788
 GameObject:
   m_ObjectHideFlags: 0
@@ -409,6 +497,7 @@ GameObject:
   - component: {fileID: 2578498937521541307}
   - component: {fileID: 5165422751244805967}
   - component: {fileID: 890649869061739566}
+  - component: {fileID: 4913222835007755079}
   m_Layer: 0
   m_Name: Said_Chest_BottomCap
   m_TagString: Untagged
@@ -488,6 +577,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &4913222835007755079
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4536880736848917286}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.2929869, y: 0.7011792, z: 0.050500117}
+  m_Center: {x: 0.0000017285347, y: -0.00869116, z: 0.13635969}
 --- !u!1 &6762253022384150669
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,6 +609,7 @@ GameObject:
   - component: {fileID: 2448729887714376932}
   - component: {fileID: 8905291215431470178}
   - component: {fileID: 7035335538542294889}
+  - component: {fileID: 162239942967803130}
   m_Layer: 0
   m_Name: Said_Chest_Hinges
   m_TagString: Untagged
@@ -578,6 +689,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &162239942967803130
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6762253022384150669}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6453701, y: 0.24340242, z: 0.24434003}
+  m_Center: {x: 0.00000166893, y: 0.22460647, z: 0.74855685}
 --- !u!1 &8438173506502880107
 GameObject:
   m_ObjectHideFlags: 0
@@ -589,6 +721,7 @@ GameObject:
   - component: {fileID: 2723672488338477057}
   - component: {fileID: 2956509038283127606}
   - component: {fileID: 2053549321449737452}
+  - component: {fileID: 5441074956272149439}
   m_Layer: 0
   m_Name: Said_Chest_Foot
   m_TagString: Untagged
@@ -668,3 +801,24 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &5441074956272149439
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8438173506502880107}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.1585336, y: 0.64329803, z: 0.11484741}
+  m_Center: {x: 0.0000016987324, y: -0.008691145, z: 0.06630366}

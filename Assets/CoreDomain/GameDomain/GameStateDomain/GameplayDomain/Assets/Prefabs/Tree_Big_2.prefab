@@ -44,6 +44,7 @@ GameObject:
   - component: {fileID: 7482045514712385850}
   - component: {fileID: 7482755265868238830}
   - component: {fileID: 1178359665994686903}
+  - component: {fileID: 4569787688600219019}
   m_Layer: 0
   m_Name: SKL_Tree_Big_2_Log
   m_TagString: Untagged
@@ -123,6 +124,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &4569787688600219019
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1003314107525997538}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -597493959294097266, guid: 430101ff676f5bd44a1c79b1a71d31d5, type: 3}
 --- !u!1 &8533295628761961868
 GameObject:
   m_ObjectHideFlags: 0

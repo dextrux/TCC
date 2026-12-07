@@ -52,6 +52,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.ShaderSys
             if (!camera.TryGetComponent(out PlayerScreenEffects fx)) fx = camera.gameObject.AddComponent<PlayerScreenEffects>();
             fx.SetPlayerRoot(player);
             fx.debugKeys = debugKeys;
+            fx.Revive();
             if (deathService != null) fx.BindDeathService(deathService);
             return fx;
         }
@@ -167,6 +168,7 @@ namespace CoreDomain.GameDomain.GameStateDomain.GameplayDomain.Scripts.ShaderSys
         {
             EnsureHook();
             Local = this;
+            Revive();
             BindSanity(FindSanity());
             SubscribeDeath();
         }

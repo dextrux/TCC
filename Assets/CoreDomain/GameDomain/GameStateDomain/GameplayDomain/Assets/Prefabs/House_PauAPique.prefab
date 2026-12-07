@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6318473853318451697}
   - component: {fileID: 1622551602621321792}
   - component: {fileID: 2892821332805918856}
+  - component: {fileID: 4704932122238416023}
   m_Layer: 0
   m_Name: House_PauAPique_Wood_Support
   m_TagString: Untagged
@@ -92,6 +93,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &4704932122238416023
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 322080893390042659}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2803683435881798667, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &3134303239486685298
 GameObject:
   m_ObjectHideFlags: 0
@@ -103,6 +126,7 @@ GameObject:
   - component: {fileID: 3647022828408346934}
   - component: {fileID: 2550611929826699215}
   - component: {fileID: 8964867976082324599}
+  - component: {fileID: 6979504017307300655}
   m_Layer: 0
   m_Name: House_PauAPique_InsideWalls
   m_TagString: Untagged
@@ -182,6 +206,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &6979504017307300655
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3134303239486685298}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1098671781400098, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &3215342493365556415
 GameObject:
   m_ObjectHideFlags: 0
@@ -193,6 +239,7 @@ GameObject:
   - component: {fileID: 3711052411693412369}
   - component: {fileID: 978788524092033619}
   - component: {fileID: 6662755298820896139}
+  - component: {fileID: 6537077756376542272}
   m_Layer: 0
   m_Name: House_PauAPique
   m_TagString: Untagged
@@ -273,6 +320,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &6537077756376542272
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3215342493365556415}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 1333611512083674478, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &3677147944403295648
 GameObject:
   m_ObjectHideFlags: 0
@@ -284,6 +353,7 @@ GameObject:
   - component: {fileID: 124643483493302775}
   - component: {fileID: 1008368358648838759}
   - component: {fileID: 6230676432423305660}
+  - component: {fileID: 4131668188524589505}
   m_Layer: 0
   m_Name: House_PauAPique_Door_Frame
   m_TagString: Untagged
@@ -363,6 +433,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &4131668188524589505
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3677147944403295648}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -768093260789038744, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &4837086675462543995
 GameObject:
   m_ObjectHideFlags: 0
@@ -412,6 +504,7 @@ GameObject:
   - component: {fileID: 4357533159097042406}
   - component: {fileID: 7248888608194608642}
   - component: {fileID: 7086598233568299932}
+  - component: {fileID: 7456971450921636061}
   m_Layer: 0
   m_Name: House_PauAPique_Window
   m_TagString: Untagged
@@ -491,6 +584,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &7456971450921636061
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6236477356063599701}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 2999643616079669491, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &6470127014395218464
 GameObject:
   m_ObjectHideFlags: 0
@@ -502,6 +617,7 @@ GameObject:
   - component: {fileID: 1324980066041205034}
   - component: {fileID: 7639746543735812451}
   - component: {fileID: 6103095198369583050}
+  - component: {fileID: 991685108460502696}
   m_Layer: 0
   m_Name: House_PauAPique_Window_Frame
   m_TagString: Untagged
@@ -581,6 +697,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &991685108460502696
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6470127014395218464}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4359997811691019300, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
 --- !u!1 &7059547098853499352
 GameObject:
   m_ObjectHideFlags: 0
@@ -592,6 +730,7 @@ GameObject:
   - component: {fileID: 8735705020416435239}
   - component: {fileID: 8373237078940370869}
   - component: {fileID: 5864572037114403629}
+  - component: {fileID: 4047477813403226195}
   m_Layer: 0
   m_Name: House_PauAPique_Door
   m_TagString: Untagged
@@ -671,3 +810,25 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &4047477813403226195
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7059547098853499352}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: -4251821337959548696, guid: b3e65e4f1ddaba944995b80e83364ca9, type: 3}
